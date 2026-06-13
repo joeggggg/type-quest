@@ -242,7 +242,7 @@ export const HomeScreen: React.FC = () => {
               </div>
               <p>🔧 <strong>Your controls:</strong> you can clear all saved progress anytime via Profile → "Clear My Data."</p>
             </div>
-            <Button w-full onClick={() => setShowGrownupsInfo(false)}>Close Panel</Button>
+            <Button className="w-full" onClick={() => setShowGrownupsInfo(false)}>Close Panel</Button>
           </Card>
         </div>
       )}
