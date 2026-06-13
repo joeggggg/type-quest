@@ -1,0 +1,109 @@
+/* Tailwind CSS entry point */
+@import "tailwindcss";
+
+/* If Tailwind v3 is used as a fallback, these will compile */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-bg-app: #F4F6FF;
+    --color-bg-card: #FFFFFF;
+    --color-text-primary: #1F2440;
+    --color-text-secondary: #6E739F;
+    --color-border: #E2E8F0;
+    
+    --color-brand: #FF6B4A;
+    --color-sunshine: #FFD23F;
+    --color-grass: #3DDC84;
+    --color-sky: #4AC3FF;
+    --color-grape: #8B5CF6;
+    --color-bubble: #FF8FB1;
+  }
+
+  [data-theme="dark"] {
+    --color-bg-app: #0B0F19;
+    --color-bg-card: #161D30;
+    --color-text-primary: #F4F6FF;
+    --color-text-secondary: #8F95C6;
+    --color-border: #2D3748;
+  }
+
+  /* Custom fonts */
+  body {
+    font-family: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    background-color: var(--color-bg-app);
+    color: var(--color-text-primary);
+    transition: background-color 0.25s ease, color 0.25s ease;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Baloo 2', cursive, system-ui;
+  }
+}
+
+/* Keypress feedback shake animation */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+
+.animate-shake {
+  animation: shake 0.15s ease-in-out;
+}
+
+/* Cursor caret blink animation */
+@keyframes blink {
+  0%, 100% { border-bottom-color: transparent; }
+  50% { border-bottom-color: var(--color-brand); }
+}
+
+.animate-caret-blink {
+  border-bottom: 3px solid var(--color-brand);
+  animation: blink 0.8s infinite;
+}
+
+/* Glassmorphism utility card */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+[data-theme="dark"] .glass-panel {
+  background: rgba(22, 29, 48, 0.75);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* World maps overlays */
+.world-overlay-space {
+  background: radial-gradient(circle at top, #2C1E5C 0%, #110A24 100%);
+  color: #F4F6FF;
+}
+
+.world-overlay-jungle {
+  background: radial-gradient(circle at top, #145A32 0%, #0B2512 100%);
+  color: #F4F6FF;
+}
+
+.world-overlay-ocean {
+  background: radial-gradient(circle at top, #0A5F8C 0%, #031D2D 100%);
+  color: #F4F6FF;
+}
+
+.world-overlay-castle {
+  background: radial-gradient(circle at top, #4A235A 0%, #1F0E28 100%);
+  color: #F4F6FF;
+}
+
+.world-overlay-dino {
+  background: radial-gradient(circle at top, #7E5109 0%, #2E1503 100%);
+  color: #F4F6FF;
+}
