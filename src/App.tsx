@@ -13,15 +13,45 @@ import { AudioManager } from './utils/audio';
 
 export const App: React.FC = () => {
   const { screen, setScreen } = useGameStore();
-  const { getActiveProfile, profiles } = useProfileStore();
+  const { getActiveProfile, profiles, activeProfileId } = useProfileStore();
 
   const activeProfile = getActiveProfile();
   const lang = activeProfile ? activeProfile.preferredLanguage : 'en';
 
-  // Play lofi background music on boot if user is selected and not muted
+  // Synchronize sound settings on profile change and handle autoplay unlock
   useEffect(() => {
-    const defaultSound = { sfxVolume: 1, bgmVolume: 1, muted: false };
-    AudioManager.startBGM(defaultSound);
+    const settings = activeProfile?.soundSettings || {
+      sfxVolume: 1,
+      bgmVolume: 1,
+      muted: false,
+      bgmEnabled: true,
+      bgmTheme: 'nintendo' as const,
+    };
+
+    // Attempt to apply/play (will fail silently if not interacted yet)
+    AudioManager.applySoundSettings(settings);
+
+    const handleInteraction = () => {
+      AudioManager.applySoundSettings(settings);
+      window.removeEventListener('click', handleInteraction);
+      window.removeEventListener('keydown', handleInteraction);
+    };
+
+    window.addEventListener('click', handleInteraction);
+    window.addEventListener('keydown', handleInteraction);
+
+    return () => {
+      window.removeEventListener('click', handleInteraction);
+      window.removeEventListener('keydown', handleInteraction);
+    };
+  }, [activeProfileId]);
+
+  // General app initialization and cleanup
+  useEffect(() => {
+    // Apply theme on boot
+    const storedTheme = localStorage.getItem('type-quest:theme') || 'peach';
+    document.documentElement.setAttribute('data-theme', storedTheme);
+
     return () => AudioManager.stopBGM();
   }, []);
 
@@ -69,7 +99,7 @@ export const App: React.FC = () => {
           <button
             onClick={() => setScreen('home')}
             className={`flex flex-col items-center justify-center w-16 h-16 rounded-[16px] font-black text-xs transition-colors gap-1 ${
-              screen === 'home' ? 'text-[#FF6B4A]' : 'text-slate-400 hover:text-[#FF6B4A]'
+              screen === 'home' ? 'text-[var(--color-brand)]' : 'text-slate-400 hover:text-[var(--color-brand)]'
             }`}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -83,7 +113,7 @@ export const App: React.FC = () => {
           <button
             onClick={() => setScreen('worldmap')}
             className={`flex flex-col items-center justify-center w-16 h-16 rounded-[16px] font-black text-xs transition-colors gap-1 ${
-              screen === 'worldmap' ? 'text-[#FF6B4A]' : 'text-slate-400 hover:text-[#FF6B4A]'
+              screen === 'worldmap' ? 'text-[var(--color-brand)]' : 'text-slate-400 hover:text-[var(--color-brand)]'
             }`}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -97,7 +127,7 @@ export const App: React.FC = () => {
           <button
             onClick={() => setScreen('history')}
             className={`flex flex-col items-center justify-center w-16 h-16 rounded-[16px] font-black text-xs transition-colors gap-1 ${
-              screen === 'history' ? 'text-[#FF6B4A]' : 'text-slate-400 hover:text-[#FF6B4A]'
+              screen === 'history' ? 'text-[var(--color-brand)]' : 'text-slate-400 hover:text-[var(--color-brand)]'
             }`}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -112,7 +142,7 @@ export const App: React.FC = () => {
           <button
             onClick={() => setScreen('achievements')}
             className={`flex flex-col items-center justify-center w-16 h-16 rounded-[16px] font-black text-xs transition-colors gap-1 ${
-              screen === 'achievements' ? 'text-[#FF6B4A]' : 'text-slate-400 hover:text-[#FF6B4A]'
+              screen === 'achievements' ? 'text-[var(--color-brand)]' : 'text-slate-400 hover:text-[var(--color-brand)]'
             }`}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -126,7 +156,7 @@ export const App: React.FC = () => {
           <button
             onClick={() => setScreen('profile')}
             className={`flex flex-col items-center justify-center w-16 h-16 rounded-[16px] font-black text-xs transition-colors gap-1 ${
-              screen === 'profile' ? 'text-[#FF6B4A]' : 'text-slate-400 hover:text-[#FF6B4A]'
+              screen === 'profile' ? 'text-[var(--color-brand)]' : 'text-slate-400 hover:text-[var(--color-brand)]'
             }`}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

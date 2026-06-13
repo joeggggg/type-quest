@@ -12,7 +12,7 @@ export const PromptText: React.FC<PromptTextProps> = ({
 }) => {
   return (
     <div 
-      className="flex flex-wrap items-center justify-center gap-1.5 p-6 rounded-[24px] bg-slate-50 dark:bg-slate-900/40 border-2 border-slate-150 dark:border-slate-800/80 shadow-inner select-none font-mono"
+      className="flex flex-wrap items-center justify-center gap-1.5 p-6 rounded-[28px] bg-white/90 backdrop-blur-md border border-white/40 shadow-xl select-none font-mono text-slate-800"
       style={{ fontSize: '32px' }}
       aria-label="Typing text prompt"
     >
@@ -24,17 +24,17 @@ export const PromptText: React.FC<PromptTextProps> = ({
 
         switch (state) {
           case 'correct':
-            cellClasses += 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 font-bold';
+            cellClasses += 'bg-emerald-100 text-emerald-600 font-bold';
             break;
           case 'incorrect':
-            cellClasses += 'bg-rose-100 dark:bg-rose-950/40 text-rose-500 dark:text-rose-400 font-bold animate-shake';
+            cellClasses += 'bg-rose-100 text-rose-500 font-bold animate-shake';
             break;
           case 'current':
-            cellClasses += 'bg-orange-50 dark:bg-orange-950/20 text-[#FF6B4A] font-bold border-b-4 border-[#FF6B4A] animate-pulse';
+            cellClasses += 'bg-[var(--color-highlight-bg)] text-[var(--color-highlight-text)] font-bold border-b-4 border-[var(--color-brand)] animate-pulse';
             break;
           case 'pending':
           default:
-            cellClasses += 'text-slate-400 dark:text-slate-600';
+            cellClasses += 'text-slate-400';
             break;
         }
 
@@ -45,7 +45,7 @@ export const PromptText: React.FC<PromptTextProps> = ({
           >
             {/* If it's a space, render a space symbol to guide the child */}
             {isSpace ? (
-              <span className={`opacity-40 font-sans ${state === 'current' ? 'text-[#FF6B4A] opacity-80' : ''}`}>
+              <span className={`opacity-40 font-sans ${state === 'current' ? 'text-[var(--color-brand)] opacity-80' : ''}`}>
                 ␣
               </span>
             ) : (

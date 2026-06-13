@@ -78,8 +78,8 @@ export const WorldMapScreen: React.FC = () => {
         <div className="flex items-center gap-3">
           <AvatarBubble avatar={activeAvatar} size="sm" />
           <div className="text-left">
-            <h3 className="text-lg font-black text-slate-800 dark:text-slate-100">{activeProfile.name}</h3>
-            <span className="text-xs font-bold text-[#FF6B4A] uppercase tracking-wider">
+            <h3 className="text-lg font-black text-slate-800">{activeProfile.name}</h3>
+            <span className="text-xs font-bold text-[var(--color-brand)] uppercase tracking-wider">
               {t('level', lang)} {activeProfile.level}
             </span>
           </div>
@@ -101,7 +101,7 @@ export const WorldMapScreen: React.FC = () => {
                 value={progress}
                 max={needed}
                 showLabel
-                color="bg-[#FF6B4A]"
+                color="bg-[var(--color-brand)]"
               />
             );
           })()}
@@ -109,8 +109,8 @@ export const WorldMapScreen: React.FC = () => {
 
         {/* Total Score display */}
         <div className="flex flex-col items-end text-right">
-          <span className="text-xs font-bold text-slate-400 dark:text-slate-600 uppercase tracking-wider">Total Score</span>
-          <span className="text-lg font-black text-slate-700 dark:text-slate-200">{activeProfile.totalScore.toLocaleString()} pts</span>
+          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Score</span>
+          <span className="text-lg font-black text-slate-700">{activeProfile.totalScore.toLocaleString()} pts</span>
         </div>
       </Card>
 
@@ -119,7 +119,7 @@ export const WorldMapScreen: React.FC = () => {
         
         {/* Left side: List of Worlds */}
         <div className="md:col-span-1 flex flex-col gap-3">
-          <h3 className="text-xl font-black text-slate-800 dark:text-slate-200 text-left mb-1">
+          <h3 className="text-xl font-black text-slate-800 text-left mb-1">
             {t('worlds', lang)}
           </h3>
           {WORLDS.map((world) => {
@@ -135,13 +135,13 @@ export const WorldMapScreen: React.FC = () => {
                 locked={!unlocked}
                 onClick={() => unlocked && handleWorldSelect(world.id)}
                 className={`text-left p-4 relative overflow-hidden transition-all duration-200 ${
-                  isActive ? 'bg-orange-50/5 dark:bg-orange-950/5 border-[#FF6B4A]' : ''
+                  isActive ? 'bg-[var(--color-highlight-bg)]/20 border-[var(--color-brand)]' : ''
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="text-base font-black text-slate-800 dark:text-slate-200">{name}</h4>
-                    <p className="text-xs text-slate-400 dark:text-slate-600 font-bold mt-0.5">
+                    <h4 className="text-base font-black text-slate-800">{name}</h4>
+                    <p className="text-xs text-slate-400 font-bold mt-0.5">
                       {unlocked ? `Level ${world.levels[0].tier} +` : `Unlocks at Lvl ${world.unlockAtLevel}`}
                     </p>
                   </div>
@@ -160,10 +160,10 @@ export const WorldMapScreen: React.FC = () => {
         {/* Right side: Expanded World details and Levels */}
         <div className="md:col-span-2 flex flex-col gap-4">
           <div className="text-left mb-2">
-            <h3 className="text-2xl font-black text-slate-800 dark:text-slate-100">
+            <h3 className="text-2xl font-black text-slate-800">
               {getWorldName(currentWorld)}
             </h3>
-            <p className="text-sm font-bold text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-sm font-bold text-slate-500 mt-1">
               {getWorldBlurb(currentWorld)}
             </p>
           </div>
@@ -182,28 +182,28 @@ export const WorldMapScreen: React.FC = () => {
                   onClick={() => handleLevelClick(level, currentWorld)}
                   className={`flex flex-col justify-between text-left p-4 min-h-[120px] ${
                     unlocked 
-                      ? 'border-[#FF6B4A]/20 hover:border-[#FF6B4A]' 
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-900/50'
+                      ? 'border-[var(--color-brand)]/20 hover:border-[var(--color-brand)]' 
+                      : 'border-slate-200 bg-slate-100/50'
                   }`}
                 >
                   <div className="flex justify-between items-start mb-2">
                     <div>
-                      <span className="text-xs font-black text-slate-400 dark:text-slate-600 uppercase tracking-wider">
+                      <span className="text-xs font-black text-slate-400 uppercase tracking-wider">
                         Mission {level.index}
                       </span>
-                      <h4 className="text-base font-black text-slate-800 dark:text-slate-200">{title}</h4>
+                      <h4 className="text-base font-black text-slate-800">{title}</h4>
                     </div>
                     
                     {/* Locked/Unlocked indicators */}
                     {!unlocked ? (
-                      <span className="p-1 bg-slate-200 dark:bg-slate-800 rounded-full">
+                      <span className="p-1 bg-slate-250 rounded-full">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="text-slate-400">
                           <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                           <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                         </svg>
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/40 text-xs font-black text-[#FF6B4A] uppercase tracking-wider">
+                      <span className="px-2 py-0.5 rounded-full bg-[var(--color-highlight-bg)] text-xs font-black text-[var(--color-brand)] uppercase tracking-wider">
                         {level.tier}
                       </span>
                     )}
@@ -226,20 +226,20 @@ export const WorldMapScreen: React.FC = () => {
       {/* Briefing Preview Modal Overlay */}
       {previewLevel && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <Card className="w-full max-w-lg bg-white dark:bg-slate-900 border-2 border-[#FF6B4A]/30">
+          <Card className="w-full max-w-lg bg-white border-2 border-[var(--color-brand)]/30">
             <div className="text-left space-y-4">
               
               {/* Localized Briefing Header */}
               <div className="border-b-2 border-[var(--color-border)] pb-3 flex justify-between items-center">
                 <div>
-                  <span className="text-xs font-black text-[#FF6B4A] uppercase tracking-wider">
+                  <span className="text-xs font-black text-[var(--color-brand)] uppercase tracking-wider">
                     {t('play', lang)} · World {currentWorld.name}
                   </span>
-                  <h3 className="text-2xl font-black text-slate-800 dark:text-slate-100">
+                  <h3 className="text-2xl font-black text-slate-800">
                     Mission {previewLevel.index}: {getLevelTitle(previewLevel)}
                   </h3>
                 </div>
-                <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-black text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+                <span className="px-3 py-1 rounded-full bg-slate-100 text-xs font-black text-slate-600 uppercase tracking-wider">
                   {previewLevel.tier}
                 </span>
               </div>
@@ -265,7 +265,7 @@ export const WorldMapScreen: React.FC = () => {
               </div>
 
               {/* Mission Objective info */}
-              <div className="space-y-1.5 font-bold text-sm text-slate-600 dark:text-slate-400">
+              <div className="space-y-1.5 font-bold text-sm text-slate-600">
                 <p>⭐ <strong>Target:</strong> Type {previewLevel.targetPrompts} correct templates.</p>
                 <p>⏱️ <strong>Time Limit:</strong> {previewLevel.timeLimitSec} seconds.</p>
                 <p>🎉 <strong>Reward:</strong> +{previewLevel.xpReward} XP upon success.</p>

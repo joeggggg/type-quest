@@ -7,6 +7,9 @@ import { Button } from '../components/Button';
 import { AvatarBubble } from '../components/AvatarBubble';
 import { AVATARS } from '../content/avatars';
 import type { DifficultyTier } from '../types';
+import { xpToNextLevel } from '../engine/progression';
+import { ProgressBar } from '../components/ProgressBar';
+import { PracticeHeatmap } from '../components/PracticeHeatmap';
 
 export const ProfileScreen: React.FC = () => {
   const { setScreen } = useGameStore();
@@ -18,6 +21,7 @@ export const ProfileScreen: React.FC = () => {
     deleteProfile,
     clearAllData,
     getActiveProfile,
+    history,
   } = useProfileStore();
 
   const activeProfile = getActiveProfile();
@@ -25,6 +29,7 @@ export const ProfileScreen: React.FC = () => {
 
   // State for creating a new profile
   const [isCreating, setIsCreating] = useState(profiles.length === 0);
+  const [showSelector, setShowSelector] = useState(false);
   const [name, setName] = useState('');
   const [selectedAvatarId, setSelectedAvatarId] = useState('av_fox');
   const [difficulty, setDifficulty] = useState<DifficultyTier>('words');
@@ -56,7 +61,7 @@ export const ProfileScreen: React.FC = () => {
 
   const handleSelect = (id: string) => {
     selectProfile(id);
-    setScreen('worldmap');
+    setShowSelector(false);
   };
 
   const triggerProfileDelete = (id: string) => {
@@ -106,8 +111,12 @@ export const ProfileScreen: React.FC = () => {
       
       {/* Dynamic Header */}
       <div className="mb-6">
-        <h2 className="text-4xl font-black text-slate-800 dark:text-slate-100">
-          {isCreating ? t('createHero', lang) : t('profile', lang)}
+        <h2 className="text-4xl font-black text-slate-800">
+          {isCreating 
+            ? t('createHero', lang) 
+            : showSelector 
+              ? (lang === 'vi' ? 'Chọn Anh Hùng' : 'Choose Hero') 
+              : (lang === 'vi' ? 'Thông Tin Anh Hùng' : 'Hero Dashboard')}
         </h2>
       </div>
 
@@ -118,7 +127,7 @@ export const ProfileScreen: React.FC = () => {
           <div className="space-y-6 text-left">
             {/* Nickname field */}
             <div className="flex flex-col gap-2">
-              <label htmlFor="name-input" className="text-base font-black text-slate-700 dark:text-slate-300">
+              <label htmlFor="name-input" className="text-base font-black text-slate-700">
                 {t('heroName', lang)}
               </label>
               <input
@@ -131,7 +140,7 @@ export const ProfileScreen: React.FC = () => {
                 }}
                 placeholder={t('heroNamePlaceholder', lang)}
                 maxLength={16}
-                className="p-3 border-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 rounded-[16px] font-bold text-lg focus:outline-none focus:border-[#FF6B4A]"
+                className="p-3 border-2 border-slate-200 bg-slate-50 rounded-[16px] font-bold text-lg focus:outline-none focus:border-[var(--color-brand)]"
               />
               {errorMessage && (
                 <p className="text-red-500 font-bold text-sm">
@@ -142,7 +151,7 @@ export const ProfileScreen: React.FC = () => {
 
             {/* Avatar picker (Default avatars unlocked initially) */}
             <div className="flex flex-col gap-2">
-              <span className="text-base font-black text-slate-700 dark:text-slate-300">
+              <span className="text-base font-black text-slate-700">
                 {t('selectAvatar', lang)}
               </span>
               <div className="flex flex-wrap gap-4 py-2">
@@ -164,10 +173,10 @@ export const ProfileScreen: React.FC = () => {
 
             {/* Difficulty segmented control */}
             <div className="flex flex-col gap-2">
-              <span className="text-base font-black text-slate-700 dark:text-slate-300">
+              <span className="text-base font-black text-slate-700">
                 {t('selectDifficulty', lang)}
               </span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-[20px] font-bold text-sm">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-150 p-1.5 rounded-[20px] font-bold text-sm">
                 {difficultyTiers.map((tier) => (
                   <button
                     key={tier}
@@ -175,8 +184,8 @@ export const ProfileScreen: React.FC = () => {
                     onClick={() => setDifficulty(tier)}
                     className={`py-2 px-3 rounded-[14px] transition-all capitalize ${
                       difficulty === tier
-                        ? 'bg-[#FF6B4A] text-white shadow-sm'
-                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-700/50'
+                        ? 'bg-[var(--color-brand)] text-white shadow-sm'
+                        : 'text-slate-600 hover:bg-slate-200/50'
                     }`}
                   >
                     {tier}
@@ -198,7 +207,7 @@ export const ProfileScreen: React.FC = () => {
             </Button>
           </div>
         </form>
-      ) : (
+      ) : showSelector ? (
         /* PROFILES SELECTION GRID */
         <div className="flex-1 flex flex-col justify-between max-w-2xl mx-auto w-full">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-4">
@@ -213,12 +222,12 @@ export const ProfileScreen: React.FC = () => {
                   interactive
                   selected={isActive}
                   onClick={() => handleSelect(profile.id)}
-                  className="flex items-center gap-4 text-left p-4 relative"
+                  className="flex items-center gap-4 text-left p-4 relative border-[var(--color-border)] bg-[var(--color-bg-card)]"
                 >
                   <AvatarBubble avatar={avatar} size="md" locked={false} />
                   <div className="flex-1">
-                    <h3 className="text-lg font-black text-slate-800 dark:text-slate-100">{profile.name}</h3>
-                    <p className="text-sm font-bold text-[#FF6B4A]">
+                    <h3 className="text-lg font-black text-slate-800">{profile.name}</h3>
+                    <p className="text-sm font-bold text-[var(--color-brand)]">
                       {t('level', lang)} {profile.level} ({profile.xp} XP)
                     </p>
                   </div>
@@ -246,7 +255,7 @@ export const ProfileScreen: React.FC = () => {
               <Card
                 interactive
                 onClick={() => setIsCreating(true)}
-                className="flex items-center justify-center border-dashed border-2 hover:border-[#FF6B4A] hover:bg-orange-50/5 p-4 min-h-[96px] text-slate-500 hover:text-[#FF6B4A]"
+                className="flex items-center justify-center border-dashed border-2 border-[var(--color-border)] hover:border-[var(--color-brand)] hover:bg-[var(--color-highlight-bg)]/25 p-4 min-h-[96px] text-slate-500 hover:text-[var(--color-brand)]"
               >
                 <div className="flex items-center gap-2 font-black">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
@@ -259,24 +268,87 @@ export const ProfileScreen: React.FC = () => {
             )}
           </div>
 
-          {/* System Settings (Clear all progress) */}
-          <div className="mt-8 border-t-2 border-[var(--color-border)] pt-6 flex flex-col sm:flex-row gap-4 items-center justify-between">
-            <span className="text-sm font-bold text-slate-400 dark:text-slate-600">
-              Type Quest v1.0
-            </span>
-            <Button variant="danger" size="md" onClick={triggerClearAll}>
-              {t('clearData', lang)}
+          <div className="flex gap-4 mt-6">
+            <Button variant="ghost" onClick={() => setShowSelector(false)} className="flex-1">
+              {lang === 'vi' ? 'Quay Lại' : 'Back to Dashboard'}
             </Button>
           </div>
         </div>
+      ) : (
+        /* HERO DETAILED DASHBOARD VIEW */
+        activeProfile && (
+          (() => {
+            const avatar = AVATARS.find((a) => a.id === activeProfile.avatarId)!;
+            const progress = xpToNextLevel(activeProfile.xp);
+            // Filter history logs for the active profile
+            const profileHistory = history.filter((s) => s.profileId === activeProfile.id);
+
+            return (
+              <div className="flex-1 flex flex-col gap-6 max-w-2xl mx-auto w-full text-left">
+                {/* Main Hero Header Card */}
+                <Card className="p-6 flex flex-col sm:flex-row items-center gap-6 border-[var(--color-border)] bg-[var(--color-bg-card)]">
+                  <AvatarBubble avatar={avatar} size="lg" locked={false} />
+                  <div className="flex-1 text-center sm:text-left space-y-2 w-full">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <h3 className="text-3xl font-black text-slate-800">{activeProfile.name}</h3>
+                      <span className="inline-block px-3 py-1 bg-[var(--color-highlight-bg)] text-[var(--color-highlight-text)] rounded-full text-xs font-black uppercase tracking-wider self-center sm:self-auto">
+                        {activeProfile.preferredDifficulty} Mode
+                      </span>
+                    </div>
+                    
+                    {/* Level progression bar */}
+                    <div className="pt-2">
+                      <div className="flex justify-between items-center text-xs font-black text-slate-400 mb-1">
+                        <span>LEVEL {activeProfile.level}</span>
+                        <span>{progress.needed} XP TO NEXT LEVEL</span>
+                      </div>
+                      <ProgressBar value={progress.current} max={progress.current + progress.needed} showLabel={false} />
+                      <span className="text-xs font-bold text-slate-400 mt-1 block">Total Experience: {activeProfile.xp} XP</span>
+                    </div>
+                  </div>
+                </Card>
+
+                {/* Quick Stats Grid */}
+                <div className="grid grid-cols-2 gap-4">
+                  <Card className="p-4 text-center border-[var(--color-border)]">
+                    <span className="text-xs font-black text-slate-400 uppercase tracking-wider block">Total Score</span>
+                    <span className="text-2xl font-black text-yellow-500 block mt-1">{activeProfile.totalScore.toLocaleString()}</span>
+                  </Card>
+                  <Card className="p-4 text-center border-[var(--color-border)]">
+                    <span className="text-xs font-black text-slate-400 uppercase tracking-wider block">Badges Earned</span>
+                    <span className="text-2xl font-black text-[var(--color-brand)] block mt-1">{activeProfile.earnedBadgeIds.length}</span>
+                  </Card>
+                </div>
+
+                {/* Practice Heatmap Calendar */}
+                <Card className="p-5 border-[var(--color-border)] space-y-4">
+                  <h4 className="text-lg font-black text-slate-800">
+                    {lang === 'vi' ? 'Lịch Sử Luyện Tập' : 'Practice Calendar'}
+                  </h4>
+                  <PracticeHeatmap history={profileHistory} lang={lang} />
+                </Card>
+
+                {/* Switch Hero & Clear Data Buttons */}
+                <div className="flex flex-col sm:flex-row gap-4 items-center justify-between border-t-2 border-[var(--color-border)] pt-6">
+                  <Button variant="ghost" onClick={() => setShowSelector(true)} className="w-full sm:w-auto">
+                    {lang === 'vi' ? 'Đổi Anh Hùng' : 'Switch Hero'}
+                  </Button>
+                  <Button variant="danger" onClick={triggerClearAll} className="w-full sm:w-auto">
+                    {t('clearData', lang)}
+                  </Button>
+                </div>
+              </div>
+            );
+          })()
+        )
       )}
 
       {/* Parental Challenge Gate Modal */}
       {showAdultGate && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <Card className="w-full max-w-md bg-white dark:bg-slate-900">
-            <h3 className="text-2xl font-black text-slate-800 dark:text-slate-100 mb-4">{t('adultTitle', lang)}</h3>
-            <p className="text-slate-600 dark:text-slate-400 font-bold mb-4">{t('adultChallenge', lang)}</p>
+          <Card className="w-full max-w-md bg-white border-[var(--color-border)]">
+            <h3 className="text-2xl font-black text-slate-800 mb-4">{t('adultTitle', lang)}</h3>
+            <p className="text-slate-600 font-bold mb-4">{t('adultChallenge', lang)}</p>
             <form onSubmit={handleAdultGateSubmit} className="flex gap-2 mb-4">
               <input
                 type="number"
@@ -284,7 +356,7 @@ export const ProfileScreen: React.FC = () => {
                 onChange={(e) => setGateInput(e.target.value)}
                 placeholder="YYYY"
                 maxLength={4}
-                className="flex-1 p-3 border-2 border-slate-300 dark:border-slate-700 rounded-[12px] text-center font-bold text-lg focus:outline-none focus:border-[#FF6B4A]"
+                className="flex-1 p-3 border-2 border-slate-300 rounded-[12px] text-center font-bold text-lg focus:outline-none focus:border-[var(--color-brand)]"
                 autoFocus
               />
               <Button type="submit">{t('gotIt', lang)}</Button>
@@ -292,7 +364,7 @@ export const ProfileScreen: React.FC = () => {
             {gateError && <p className="text-red-500 font-bold text-sm mb-4">{t('adultFail', lang)}</p>}
             <button
               onClick={() => setShowAdultGate(false)}
-              className="text-sm font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 w-full text-center"
+              className="text-sm font-bold text-slate-400 hover:text-slate-600 w-full text-center"
             >
               Cancel
             </button>
@@ -303,9 +375,9 @@ export const ProfileScreen: React.FC = () => {
       {/* Clear All Confirmation Modal */}
       {showClearConfirm && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <Card className="w-full max-w-md bg-white dark:bg-slate-900 border-red-200">
+          <Card className="w-full max-w-md bg-white border-red-200">
             <h3 className="text-2xl font-black text-red-500 mb-4">{t('clearConfirmTitle', lang)}</h3>
-            <p className="text-slate-600 dark:text-slate-400 font-bold mb-6">{t('clearConfirmDesc', lang)}</p>
+            <p className="text-slate-600 font-bold mb-6">{t('clearConfirmDesc', lang)}</p>
             <div className="flex gap-4">
               <Button variant="ghost" onClick={() => setShowClearConfirm(false)} className="flex-1">
                 {t('cancel', lang)}

@@ -22,7 +22,7 @@ export const HistoryScreen: React.FC = () => {
     return (
       <div className="max-w-md mx-auto px-6 py-12 text-center min-h-[calc(100vh-80px)] flex flex-col justify-center items-center space-y-6">
         <span className="text-7xl block animate-bounce-slow">🗺️</span>
-        <h3 className="text-2xl font-black text-slate-800 dark:text-slate-200">
+        <h3 className="text-2xl font-black text-slate-800">
           {t('noAdventures', lang)}
         </h3>
         <Button variant="primary" onClick={() => setScreen('worldmap')}>
@@ -68,15 +68,15 @@ export const HistoryScreen: React.FC = () => {
       {/* 1. Summary Cards row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card className="p-4 text-center bg-slate-50/50">
-          <span className="text-xs font-black text-slate-400 dark:text-slate-600 uppercase tracking-wide">
+          <span className="text-xs font-black text-slate-400 uppercase tracking-wide">
             {t('roundsPlayed', lang)}
           </span>
-          <span className="text-2xl font-black text-slate-700 dark:text-slate-200 block mt-1">
+          <span className="text-2xl font-black text-slate-700 block mt-1">
             {totalRounds}
           </span>
         </Card>
         <Card className="p-4 text-center bg-slate-50/50">
-          <span className="text-xs font-black text-slate-400 dark:text-slate-600 uppercase tracking-wide">
+          <span className="text-xs font-black text-slate-400 uppercase tracking-wide">
             {t('avgAccuracy', lang)}
           </span>
           <span className="text-2xl font-black text-emerald-500 block mt-1">
@@ -84,7 +84,7 @@ export const HistoryScreen: React.FC = () => {
           </span>
         </Card>
         <Card className="p-4 text-center bg-slate-50/50">
-          <span className="text-xs font-black text-slate-400 dark:text-slate-600 uppercase tracking-wide">
+          <span className="text-xs font-black text-slate-400 uppercase tracking-wide">
             {t('avgSpeed', lang)}
           </span>
           <span className="text-2xl font-black text-sky-500 block mt-1">
@@ -92,7 +92,7 @@ export const HistoryScreen: React.FC = () => {
           </span>
         </Card>
         <Card className="p-4 text-center bg-slate-50/50">
-          <span className="text-xs font-black text-slate-400 dark:text-slate-600 uppercase tracking-wide">
+          <span className="text-xs font-black text-slate-400 uppercase tracking-wide">
             {t('bestScore', lang)}
           </span>
           <span className="text-2xl font-black text-yellow-500 block mt-1">
@@ -113,7 +113,7 @@ export const HistoryScreen: React.FC = () => {
 
       {/* 3. History logs table / card list */}
       <div className="space-y-4 text-left">
-        <h3 className="text-2xl font-black text-slate-800 dark:text-slate-200">
+        <h3 className="text-2xl font-black text-slate-800">
           Round Logs
         </h3>
         
@@ -126,13 +126,13 @@ export const HistoryScreen: React.FC = () => {
                 key={round.id}
                 className={`flex flex-col sm:flex-row justify-between sm:items-center p-4 gap-4 ${
                   isWin 
-                    ? 'border-emerald-100 dark:border-emerald-950/20' 
-                    : 'border-rose-100 dark:border-rose-950/20 bg-rose-50/5'
+                    ? 'border-emerald-100' 
+                    : 'border-rose-100 bg-rose-50/5'
                 }`}
               >
                 {/* Level Title + Timestamp */}
                 <div>
-                  <h4 className="font-black text-slate-800 dark:text-slate-100 text-base">
+                  <h4 className="font-black text-slate-800 text-base">
                     {round.missionName}
                   </h4>
                   <span className="text-xs text-slate-400 font-bold font-mono">
@@ -171,8 +171,8 @@ export const HistoryScreen: React.FC = () => {
                 <div>
                   <span className={`inline-block px-3 py-1 text-xs font-black uppercase tracking-wider rounded-full ${
                     isWin
-                      ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400'
-                      : 'bg-rose-100 dark:bg-rose-950/40 text-rose-500 dark:text-rose-400'
+                      ? 'bg-emerald-100 text-emerald-600'
+                      : 'bg-rose-100 text-rose-500'
                   }`}>
                     {isWin ? t('success', lang) : t('failed', lang)}
                   </span>

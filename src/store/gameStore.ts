@@ -218,7 +218,15 @@ export const useGameStore = create<GameState>((set, get) => ({
       });
 
       // Play synthesized fail drone
-      AudioManager.playFail({ sfxVolume: 1, bgmVolume: 1, muted: false });
+      const soundSettings = activeProfile.soundSettings || {
+        sfxVolume: 1,
+        bgmVolume: 1,
+        muted: false,
+        bgmEnabled: true,
+        bgmTheme: 'nintendo' as const,
+      };
+      AudioManager.playFail(soundSettings);
+
 
       // Save to profile store
       useProfileStore.getState().addRoundSession(completedSession);
@@ -257,7 +265,15 @@ export const useGameStore = create<GameState>((set, get) => ({
     let bestStreak = round.bestStreak;
     const correctKeystrokeTimestamps = [...round.correctKeystrokeTimestamps];
 
-    const soundSettings = { sfxVolume: 1, bgmVolume: 1, muted: false };
+    const activeProfile = useProfileStore.getState().getActiveProfile();
+    const soundSettings = activeProfile?.soundSettings || {
+      sfxVolume: 1,
+      bgmVolume: 1,
+      muted: false,
+      bgmEnabled: true,
+      bgmTheme: 'nintendo' as const,
+    };
+
 
     if (newLength > oldLength) {
       // Keystroke(s) added

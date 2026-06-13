@@ -11,7 +11,7 @@ interface ProgressBarProps {
 export const ProgressBar: React.FC<ProgressBarProps> = ({
   value,
   max,
-  color = 'bg-[#FF6B4A]',
+  color = 'bg-[var(--color-brand)]',
   height = 'md',
   showLabel = false,
 }) => {
@@ -25,7 +25,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
 
   return (
     <div className="w-full">
-      <div className="flex justify-between items-center mb-1 text-sm font-bold text-slate-600 dark:text-slate-400">
+      <div className="flex justify-between items-center mb-1 text-sm font-bold text-slate-600">
         {showLabel && (
           <>
             <span>{Math.round(percentage)}%</span>
@@ -33,7 +33,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
           </>
         )}
       </div>
-      <div className={`w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden ${heightStyles[height]}`}>
+      <div className={`w-full bg-slate-200 rounded-full overflow-hidden ${heightStyles[height]}`}>
         <div
           className={`h-full rounded-full transition-all duration-300 ease-out ${color}`}
           style={{ width: `${percentage}%` }}

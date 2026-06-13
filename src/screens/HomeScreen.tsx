@@ -6,21 +6,24 @@ import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { AvatarBubble } from '../components/AvatarBubble';
 import { AVATARS } from '../content/avatars';
+import type { AppTheme } from '../types';
 
 export const HomeScreen: React.FC = () => {
   const { setScreen } = useGameStore();
-  const { getActiveProfile, profiles } = useProfileStore();
+  const { getActiveProfile, profiles, updateSoundSettings } = useProfileStore();
   
   const activeProfile = getActiveProfile();
   
   // Local state for settings panel
   const [lang, setLang] = useState<'en' | 'vi'>('en');
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<AppTheme>('peach');
   const [showAdultGate, setShowAdultGate] = useState(false);
   const [gateInput, setGateInput] = useState('');
   const [gateError, setGateError] = useState(false);
   const [showGrownupsInfo, setShowGrownupsInfo] = useState(false);
   const [showStorageAck, setShowStorageAck] = useState(false);
+  const [showSoundPanel, setShowSoundPanel] = useState(false);
+
 
   // Sync state with active profile preferences
   useEffect(() => {
@@ -29,14 +32,36 @@ export const HomeScreen: React.FC = () => {
     }
   }, [activeProfile]);
 
+  const soundSettings = activeProfile?.soundSettings || {
+    sfxVolume: 1,
+    bgmVolume: 1,
+    muted: false,
+    bgmEnabled: true,
+    bgmTheme: 'nintendo' as const,
+  };
+
+  const handleToggleMusic = () => {
+    updateSoundSettings({ bgmEnabled: !soundSettings.bgmEnabled });
+  };
+
+  const handleToggleSfx = () => {
+    updateSoundSettings({ muted: !soundSettings.muted });
+  };
+
+  const handleBgmThemeChange = (nextTheme: 'lofi' | 'nintendo' | 'sunny' | 'cozy') => {
+    updateSoundSettings({ bgmTheme: nextTheme });
+  };
+
+
   // Read language and theme from HTML nodes on boot
   useEffect(() => {
     const isFirstRun = !localStorage.getItem('type-quest:first-run-ack');
     if (isFirstRun) {
       setShowStorageAck(true);
     }
-    const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
-    setTheme(currentTheme as 'light' | 'dark');
+    const currentTheme = (localStorage.getItem('type-quest:theme') || 'peach') as AppTheme;
+    setTheme(currentTheme);
+    document.documentElement.setAttribute('data-theme', currentTheme);
   }, []);
 
   const handleLanguageToggle = (selectedLang: 'en' | 'vi') => {
@@ -47,10 +72,10 @@ export const HomeScreen: React.FC = () => {
     }
   };
 
-  const handleThemeToggle = () => {
-    const nextTheme = theme === 'light' ? 'dark' : 'light';
+  const handleThemeChange = (nextTheme: AppTheme) => {
     setTheme(nextTheme);
     document.documentElement.setAttribute('data-theme', nextTheme);
+    localStorage.setItem('type-quest:theme', nextTheme);
   };
 
   const handlePlayClick = () => {
@@ -90,51 +115,140 @@ export const HomeScreen: React.FC = () => {
       
       {/* Settings Row */}
       <div className="w-full flex justify-between items-center gap-4">
-        {/* Language selector */}
-        <div className="flex bg-slate-200 dark:bg-slate-800 p-1 rounded-full text-sm font-bold">
-          <button
-            onClick={() => handleLanguageToggle('en')}
-            className={`px-3 py-1.5 rounded-full transition-all ${
-              lang === 'en' ? 'bg-[#FF6B4A] text-white' : 'text-slate-600 dark:text-slate-400'
-            }`}
-          >
-            EN
-          </button>
-          <button
-            onClick={() => handleLanguageToggle('vi')}
-            className={`px-3 py-1.5 rounded-full transition-all ${
-              lang === 'vi' ? 'bg-[#FF6B4A] text-white' : 'text-slate-600 dark:text-slate-400'
-            }`}
-          >
-            VI
-          </button>
+        {/* Left: Language & Sound controls */}
+        <div className="flex items-center gap-2">
+          {/* Language selector */}
+          <div className="flex bg-slate-200 p-1 rounded-full text-sm font-bold shadow-sm">
+            <button
+              onClick={() => handleLanguageToggle('en')}
+              className={`px-3 py-1.5 rounded-full transition-all cursor-pointer ${
+                lang === 'en' ? 'bg-[var(--color-brand)] text-white shadow-sm' : 'text-slate-600'
+              }`}
+            >
+              EN
+            </button>
+            <button
+              onClick={() => handleLanguageToggle('vi')}
+              className={`px-3 py-1.5 rounded-full transition-all cursor-pointer ${
+                lang === 'vi' ? 'bg-[var(--color-brand)] text-white shadow-sm' : 'text-slate-600'
+              }`}
+            >
+              VI
+            </button>
+          </div>
+
+          {/* Sound / Music controller widget */}
+          {activeProfile && (
+            <div className="relative">
+              <button
+                onClick={() => setShowSoundPanel(!showSoundPanel)}
+                className={`p-2 bg-slate-200 hover:bg-slate-300 rounded-full cursor-pointer transition-all flex items-center justify-center text-sm shadow-sm ${
+                  showSoundPanel ? 'ring-2 ring-slate-400' : ''
+                }`}
+                title={lang === 'vi' ? 'Cài đặt âm thanh' : 'Sound Settings'}
+                aria-label="Toggle sound panel"
+              >
+                {soundSettings.bgmEnabled && !soundSettings.muted ? '🔊' : '🔇'}
+              </button>
+
+              {/* Sound panel popover card */}
+              {showSoundPanel && (
+                <div className="absolute top-11 left-0 z-50 mt-1 w-56 bg-white rounded-2xl shadow-2xl border border-slate-200/80 p-4 space-y-3.5 text-left animate-in fade-in slide-in-from-top-2 duration-150">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-black text-slate-800 uppercase tracking-wider">
+                      {lang === 'vi' ? '🎵 Nhạc nền' : '🎵 Music'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleToggleMusic}
+                      className={`px-3 py-1 rounded-full text-[10px] font-black transition-all cursor-pointer ${
+                        soundSettings.bgmEnabled ? 'bg-[var(--color-brand)] text-white' : 'bg-slate-200 text-slate-600'
+                      }`}
+                    >
+                      {soundSettings.bgmEnabled ? 'ON' : 'OFF'}
+                    </button>
+                  </div>
+
+                  {/* BGM Theme Grid */}
+                  {soundSettings.bgmEnabled && (
+                    <div className="space-y-1.5 border-t border-slate-100 pt-2.5">
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                        {lang === 'vi' ? 'Thể loại nhạc' : 'Music Style'}
+                      </span>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {([
+                          { id: 'nintendo', label: '👾 Retro' },
+                          { id: 'lofi', label: '🎧 Lofi' },
+                          { id: 'sunny', label: '☀️ Sunny' },
+                          { id: 'cozy', label: '🏡 Cozy' },
+                        ] as const).map((track) => (
+                          <button
+                            key={track.id}
+                            type="button"
+                            onClick={() => handleBgmThemeChange(track.id)}
+                            className={`py-1.5 px-1 rounded-xl border text-[10px] font-black transition-all text-center cursor-pointer ${
+                              soundSettings.bgmTheme === track.id
+                                ? 'bg-slate-800 text-white border-slate-800 shadow-sm'
+                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                            }`}
+                          >
+                            {track.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between border-t border-slate-100 pt-2.5">
+                    <span className="text-xs font-black text-slate-800 uppercase tracking-wider">
+                      {lang === 'vi' ? '🔊 Hiệu ứng' : '🔊 Sounds'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleToggleSfx}
+                      className={`px-3 py-1 rounded-full text-[10px] font-black transition-all cursor-pointer ${
+                        !soundSettings.muted ? 'bg-[var(--color-brand)] text-white' : 'bg-slate-200 text-slate-600'
+                      }`}
+                    >
+                      {!soundSettings.muted ? 'ON' : 'OFF'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Theme toggle */}
-        <button
-          onClick={handleThemeToggle}
-          className="p-3 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full font-bold transition-all"
-          aria-label={t('theme', lang)}
-        >
-          {theme === 'light' ? (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
-          ) : (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="5" />
-              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-            </svg>
-          )}
-        </button>
+        {/* Right: Playful Theme Selector dots */}
+        <div className="flex items-center gap-2 bg-slate-200 p-1.5 rounded-full shadow-inner shadow-slate-300">
+          {[
+            { id: 'peach', label: 'Peach', color: 'bg-[#FF6B4A]' },
+            { id: 'meadow', label: 'Meadow', color: 'bg-[#FFB800]' },
+            { id: 'bubblegum', label: 'Pink', color: 'bg-[#FF5E8C]' },
+            { id: 'mint', label: 'Mint', color: 'bg-[#27C274]' },
+            { id: 'lavender', label: 'Lavender', color: 'bg-[#8B5CF6]' },
+          ].map((item) => (
+            <button
+              key={item.id}
+              onClick={() => handleThemeChange(item.id as AppTheme)}
+              title={item.label}
+              className={`w-6 h-6 rounded-full cursor-pointer transition-all ${item.color} hover:scale-110 ${
+                theme === item.id 
+                  ? 'ring-2 ring-slate-700 ring-offset-1 scale-110 shadow-sm' 
+                  : 'opacity-70 hover:opacity-100'
+              }`}
+              aria-label={`Switch theme to ${item.label}`}
+            />
+          ))}
+        </div>
       </div>
 
       {/* Main Branding Section */}
       <div className="flex flex-col items-center text-center my-6">
-        <h1 className="text-6xl font-black text-[#FF6B4A] tracking-wider mb-2 drop-shadow-[0_4px_10px_rgba(255,107,74,0.25)]">
+        <h1 className="text-6xl font-black text-[var(--color-brand)] tracking-wider mb-2 drop-shadow-[0_4px_10px_rgba(255,107,74,0.25)]">
           Type Quest
         </h1>
-        <p className="text-xl font-bold text-slate-500 dark:text-slate-400">
+        <p className="text-xl font-bold text-slate-500">
           {t('tagline', lang)}
         </p>
       </div>
@@ -162,17 +276,17 @@ export const HomeScreen: React.FC = () => {
 
       {/* Profile summary card if active profile exists */}
       {activeProfile && activeAvatar && (
-        <Card className="flex items-center gap-4 w-full max-w-sm p-4 bg-slate-50/50 mb-6">
+        <Card className="flex items-center gap-4 w-full max-w-sm p-4 bg-slate-50/50 mb-6 border-[var(--color-border)]">
           <AvatarBubble avatar={activeAvatar} size="md" />
           <div className="flex-1 text-left">
-            <h3 className="text-lg font-black text-slate-800 dark:text-slate-100">{activeProfile.name}</h3>
-            <p className="text-sm font-bold text-[#FF6B4A]">
+            <h3 className="text-lg font-black text-slate-800">{activeProfile.name}</h3>
+            <p className="text-sm font-bold text-[var(--color-brand)]">
               {t('level', lang)} {activeProfile.level} ({activeProfile.xp} XP)
             </p>
           </div>
           <button
             onClick={() => setScreen('profile')}
-            className="text-xs font-black text-slate-400 hover:text-[#FF6B4A] transition-colors uppercase tracking-wider"
+            className="text-xs font-black text-slate-400 hover:text-[var(--color-brand)] transition-colors uppercase tracking-wider"
           >
             {t('changeHero', lang)}
           </button>
@@ -202,9 +316,9 @@ export const HomeScreen: React.FC = () => {
       {/* Grownups Challenge Modal */}
       {showAdultGate && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <Card className="w-full max-w-md bg-white dark:bg-slate-900">
-            <h3 className="text-2xl font-black text-slate-800 dark:text-slate-100 mb-4">{t('adultTitle', lang)}</h3>
-            <p className="text-slate-600 dark:text-slate-400 font-bold mb-4">{t('adultChallenge', lang)}</p>
+          <Card className="w-full max-w-md bg-white border-[var(--color-border)]">
+            <h3 className="text-2xl font-black text-slate-800 mb-4">{t('adultTitle', lang)}</h3>
+            <p className="text-slate-600 font-bold mb-4">{t('adultChallenge', lang)}</p>
             <form onSubmit={handleGateSubmit} className="flex gap-2 mb-4">
               <input
                 type="number"
@@ -212,7 +326,7 @@ export const HomeScreen: React.FC = () => {
                 onChange={(e) => setGateInput(e.target.value)}
                 placeholder="YYYY"
                 maxLength={4}
-                className="flex-1 p-3 border-2 border-slate-300 dark:border-slate-700 rounded-[12px] text-center font-bold text-lg focus:outline-none focus:border-[#FF6B4A]"
+                className="flex-1 p-3 border-2 border-slate-300 rounded-[12px] text-center font-bold text-lg focus:outline-none focus:border-[var(--color-brand)]"
                 autoFocus
               />
               <Button type="submit">{t('gotIt', lang)}</Button>
@@ -220,7 +334,7 @@ export const HomeScreen: React.FC = () => {
             {gateError && <p className="text-red-500 font-bold text-sm mb-4">{t('adultFail', lang)}</p>}
             <button
               onClick={() => setShowAdultGate(false)}
-              className="text-sm font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 w-full text-center"
+              className="text-sm font-bold text-slate-400 hover:text-slate-600 w-full text-center"
             >
               Cancel
             </button>
@@ -231,11 +345,11 @@ export const HomeScreen: React.FC = () => {
       {/* Grown-ups Information Modal */}
       {showGrownupsInfo && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <Card className="w-full max-w-lg bg-white dark:bg-slate-900 max-h-[85vh] overflow-y-auto">
-            <h3 className="text-2xl font-black text-slate-800 dark:text-slate-100 mb-4">{t('forGrownups', lang)}</h3>
-            <div className="text-left text-sm font-bold text-slate-600 dark:text-slate-400 space-y-4 mb-6">
+          <Card className="w-full max-w-lg bg-white border-[var(--color-border)] max-h-[85vh] overflow-y-auto">
+            <h3 className="text-2xl font-black text-slate-800 mb-4">{t('forGrownups', lang)}</h3>
+            <div className="text-left text-sm font-bold text-slate-600 space-y-4 mb-6">
               <p>Type Quest helps kids (6–12) learn typing through story missions.</p>
-              <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-[16px] space-y-2">
+              <div className="bg-slate-50 p-4 rounded-[16px] space-y-2 border border-slate-100">
                 <p>⚡ <strong>What we store:</strong> nickname ("hero name"), chosen avatar, and gameplay progress (scores, stars, badges, practice history).</p>
                 <p>📂 <strong>Where it is stored:</strong> only in this browser, on this device (local storage). It is never uploaded, never shared, and never used for advertising.</p>
                 <p>🚫 <strong>What we DO NOT do:</strong> no accounts, no sign-in, no email, no birthdate, no location, no photos, no third-party tracking, no ads, no chat, no external links.</p>

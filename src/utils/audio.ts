@@ -3,12 +3,27 @@ import type { SoundSettings } from '../types';
 let audioCtx: AudioContext | null = null;
 let bgmAudio: HTMLAudioElement | null = null;
 
+const BGM_THEMES = {
+  lofi: '/assets/Seven_Minutes_Past_Sunset.mp3',
+  nintendo: '/assets/Cartridge_Afternoon.mp3',
+  sunny: '/assets/Sunny_Side_Quest.mp3',
+  cozy: encodeURI('/assets/Nắng_Nghiêng_Trên_Phím.mp3'),
+};
+
+
 // Lazily get/initialize the AudioContext to respect browser interaction rules
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   if (!audioCtx) {
     try {
-      audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const MyWindow = window as unknown as {
+        AudioContext?: typeof AudioContext;
+        webkitAudioContext?: typeof AudioContext;
+      };
+      const ContextClass = MyWindow.AudioContext || MyWindow.webkitAudioContext;
+      if (ContextClass) {
+        audioCtx = new ContextClass();
+      }
     } catch (e) {
       console.warn('Web Audio API not supported in this browser.', e);
     }
@@ -109,23 +124,41 @@ export const AudioManager = {
   },
 
   // Background Music (BGM)
-  startBGM(settings: SoundSettings) {
+  applySoundSettings(settings: SoundSettings) {
     if (typeof window === 'undefined') return;
-    
-    // Create audio node if it doesn't exist
+
+    const themeUrl = BGM_THEMES[settings.bgmTheme || 'nintendo'] || BGM_THEMES.nintendo;
+
     if (!bgmAudio) {
       bgmAudio = new Audio();
-      bgmAudio.src = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3'; // Kid-safe chill background track fallback
       bgmAudio.loop = true;
     }
 
+    const isMuted = settings.muted || !settings.bgmEnabled || settings.bgmVolume <= 0;
+    bgmAudio.volume = isMuted ? 0 : settings.bgmVolume * 0.2;
+
     try {
-      bgmAudio.volume = settings.muted ? 0 : settings.bgmVolume * 0.2; // Keep background soft
+      const currentSrc = decodeURIComponent(bgmAudio.src);
+      const targetSrc = decodeURIComponent(themeUrl);
       
-      if (settings.muted || settings.bgmVolume <= 0) {
-        bgmAudio.pause();
-      } else {
-        // Play returns a promise which we handle to avoid uncaught console blocks
+      if (!bgmAudio.src || !currentSrc.endsWith(targetSrc)) {
+        const wasPlaying = !bgmAudio.paused;
+        bgmAudio.src = themeUrl;
+        if (wasPlaying && !isMuted) {
+          const playPromise = bgmAudio.play();
+          if (playPromise !== undefined) {
+            playPromise.catch((e) => {
+              console.log('BGM playback deferred until user interaction.', e);
+            });
+          }
+        }
+      }
+
+      if (isMuted) {
+        if (!bgmAudio.paused) {
+          bgmAudio.pause();
+        }
+      } else if (bgmAudio.paused) {
         const playPromise = bgmAudio.play();
         if (playPromise !== undefined) {
           playPromise.catch((e) => {
@@ -134,8 +167,12 @@ export const AudioManager = {
         }
       }
     } catch (e) {
-      console.warn('Failed to control BGM playback', e);
+      console.warn('Failed to apply sound settings for BGM', e);
     }
+  },
+
+  startBGM(settings: SoundSettings) {
+    this.applySoundSettings(settings);
   },
 
   stopBGM() {
@@ -149,16 +186,6 @@ export const AudioManager = {
   },
 
   updateBGMVolume(settings: SoundSettings) {
-    if (bgmAudio) {
-      bgmAudio.volume = settings.muted ? 0 : settings.bgmVolume * 0.2;
-      if (settings.muted || settings.bgmVolume <= 0) {
-        bgmAudio.pause();
-      } else if (bgmAudio.paused) {
-        const playPromise = bgmAudio.play();
-        if (playPromise !== undefined) {
-          playPromise.catch(() => {});
-        }
-      }
-    }
+    this.applySoundSettings(settings);
   }
 };

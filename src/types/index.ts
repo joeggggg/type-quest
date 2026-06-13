@@ -1,6 +1,6 @@
 export type Locale = 'en' | 'vi';
 
-export type AppTheme = 'light' | 'dark';
+export type AppTheme = 'peach' | 'meadow' | 'bubblegum' | 'mint' | 'lavender';
 
 export type DifficultyTier = 'letters' | 'words' | 'phrases' | 'sentences';
 
@@ -32,14 +32,18 @@ export interface SoundSettings {
   sfxVolume: number; // 0..1
   bgmVolume: number; // 0..1
   muted: boolean;
+  bgmEnabled: boolean;
+  bgmTheme: 'lofi' | 'nintendo' | 'sunny' | 'cozy';
 }
+
 
 export interface Avatar {
   id: string;
   name: string;        // e.g. "Astro Fox"
-  icon: string;        // lucide icon key or asset id
+  icon: string;        // lucide icon key or asset id / emoji
   color: string;       // hex or class
   unlocked: boolean;   // default unlocked state
+  levelRequired?: number; // level required to unlock
 }
 
 export interface Level {
@@ -114,6 +118,7 @@ export interface UserProfile {
   bestScores: Record<string /*levelId*/, number>;
   starsByLevel: Record<string /*levelId*/, 0 | 1 | 2 | 3>;
   createdAt: string;         // ISO timestamp
+  soundSettings?: SoundSettings;
 }
 
 export interface KeystrokeTally {

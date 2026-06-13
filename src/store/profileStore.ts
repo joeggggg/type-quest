@@ -1,6 +1,9 @@
 import { create } from 'zustand';
-import type { UserProfile, RoundSession, Locale, DifficultyTier } from '../types';
+import type { UserProfile, RoundSession, Locale, DifficultyTier, SoundSettings } from '../types';
 import { applyRoundToProfile } from '../engine/result';
+import { AVATARS } from '../content/avatars';
+import { AudioManager } from '../utils/audio';
+
 
 const LOCAL_STORAGE_KEY = 'type-quest:v1';
 let isStorageAvailable = true;
@@ -63,6 +66,7 @@ interface ProfileState {
   addRoundSession: (session: RoundSession) => void;
   clearAllData: () => void;
   getActiveProfile: () => UserProfile | null;
+  updateSoundSettings: (settings: Partial<SoundSettings>) => void;
 }
 
 export const useProfileStore = create<ProfileState>((set, get) => {
@@ -103,11 +107,18 @@ export const useProfileStore = create<ProfileState>((set, get) => {
         preferredLanguage: lang,
         preferredDifficulty: difficulty,
         unlockedWorldIds: ['space'], // Space starts unlocked
-        unlockedAvatarIds: ['av_fox', 'av_robo'], // Default avatars unlocked
+        unlockedAvatarIds: AVATARS.filter(a => a.unlocked).map(a => a.id),
         earnedBadgeIds: [],
         bestScores: {},
         starsByLevel: {},
         createdAt: new Date().toISOString(),
+        soundSettings: {
+          sfxVolume: 1,
+          bgmVolume: 1,
+          muted: false,
+          bgmEnabled: true,
+          bgmTheme: 'nintendo',
+        },
       };
 
       const updatedProfiles = [...currentProfiles, newProfile];
@@ -197,6 +208,40 @@ export const useProfileStore = create<ProfileState>((set, get) => {
       const { profiles, activeProfileId } = get();
       if (!activeProfileId) return null;
       return profiles.find((p) => p.id === activeProfileId) || null;
+    },
+
+    updateSoundSettings: (settings) => {
+      const activeId = get().activeProfileId;
+      if (!activeId) return;
+
+      const updatedProfiles = get().profiles.map((profile) => {
+        if (profile.id === activeId) {
+          const currentSettings = profile.soundSettings || {
+            sfxVolume: 1,
+            bgmVolume: 1,
+            muted: false,
+            bgmEnabled: true,
+            bgmTheme: 'nintendo',
+          };
+          const newSettings = { ...currentSettings, ...settings };
+          
+          // Apply new BGM settings to AudioManager
+          AudioManager.applySoundSettings(newSettings);
+
+          return {
+            ...profile,
+            soundSettings: newSettings,
+          };
+        }
+        return profile;
+      });
+
+      set({ profiles: updatedProfiles });
+      savePersistedState({
+        profiles: updatedProfiles,
+        activeProfileId: activeId,
+        history: get().history,
+      });
     },
   };
 });

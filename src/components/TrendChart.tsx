@@ -16,7 +16,7 @@ export const TrendChart: React.FC<TrendChartProps> = ({
   // If we have less than 2 rounds, the UI/UX spec dictates friendly empty state handling
   if (series.length < 2) {
     return (
-      <div className="flex flex-col items-center justify-center h-48 rounded-[20px] border-2 border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/20 text-slate-400 dark:text-slate-600 p-4 text-center">
+      <div className="flex flex-col items-center justify-center h-48 rounded-[20px] border-2 border-dashed border-slate-200 bg-slate-50/50 text-slate-400 p-4 text-center">
         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="mb-2">
           <line x1="18" y1="20" x2="18" y2="10" />
           <line x1="12" y1="20" x2="12" y2="4" />
@@ -63,8 +63,8 @@ export const TrendChart: React.FC<TrendChartProps> = ({
 
   return (
     <div className="w-full">
-      <h4 className="text-base font-bold text-slate-700 dark:text-slate-300 mb-2">{label}</h4>
-      <div className="relative p-2 rounded-[20px] border-2 border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-inner overflow-hidden">
+      <h4 className="text-base font-bold text-slate-700 mb-2">{label}</h4>
+      <div className="relative p-2 rounded-[20px] border-2 border-slate-100 bg-white shadow-inner overflow-hidden">
         <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} className="overflow-visible">
           {/* Grid lines */}
           {gridLines.map((ratio, idx) => {
@@ -79,7 +79,6 @@ export const TrendChart: React.FC<TrendChartProps> = ({
                   y2={y}
                   stroke="#E2E8F0"
                   strokeWidth="1.5"
-                  className="dark:stroke-slate-800"
                   strokeDasharray="4 4"
                 />
                 <text
@@ -89,7 +88,7 @@ export const TrendChart: React.FC<TrendChartProps> = ({
                   fontSize="10"
                   fontWeight="bold"
                   fill="#94A3B8"
-                  className="dark:fill-slate-600 font-mono"
+                  className="font-mono"
                 >
                   {val}{suffix}
                 </text>
@@ -110,11 +109,11 @@ export const TrendChart: React.FC<TrendChartProps> = ({
           <path
             d={pathD}
             fill="none"
-            stroke="#FF6B4A"
+            stroke="var(--color-brand)"
             strokeWidth="3.5"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="drop-shadow-[0_4px_6px_rgba(255,107,74,0.2)]"
+            className="drop-shadow-[0_4px_6px_rgba(0,0,0,0.05)]"
           />
 
           {/* Data points */}
@@ -125,9 +124,9 @@ export const TrendChart: React.FC<TrendChartProps> = ({
                 cy={pt.y}
                 r="6"
                 fill="#FFFFFF"
-                stroke="#FF6B4A"
+                stroke="var(--color-brand)"
                 strokeWidth="3.5"
-                className="transition-transform duration-150 hover:scale-125 hover:fill-[#FF6B4A]"
+                className="transition-transform duration-150 hover:scale-125 hover:fill-[var(--color-brand)]"
               />
               {/* Tooltip on hover */}
               <g className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none">
@@ -138,7 +137,6 @@ export const TrendChart: React.FC<TrendChartProps> = ({
                   height="20"
                   rx="6"
                   fill="#1F2440"
-                  className="dark:fill-slate-800"
                 />
                 <text
                   x={pt.x}
@@ -158,8 +156,8 @@ export const TrendChart: React.FC<TrendChartProps> = ({
           {/* Gradients definitions */}
           <defs>
             <linearGradient id="gradient-area" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FF6B4A" />
-              <stop offset="100%" stopColor="#FF6B4A" stopOpacity="0" />
+              <stop offset="0%" stopColor="var(--color-brand)" />
+              <stop offset="100%" stopColor="var(--color-brand)" stopOpacity="0" />
             </linearGradient>
           </defs>
         </svg>

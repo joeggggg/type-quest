@@ -73,7 +73,7 @@ export const ResultScreen: React.FC = () => {
       {/* 1. LEVEL UP CELEBRATION MODAL */}
       {showLevelUp && (
         <div className="fixed inset-0 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 z-55">
-          <Card className="w-full max-w-sm bg-white dark:bg-slate-900 border-4 border-[#FFD23F] animate-bounce-slow">
+          <Card className="w-full max-w-sm bg-white border-4 border-[#FFD23F] animate-bounce-slow">
             <div className="space-y-6 text-center">
               <h2 className="text-4xl font-black text-[#FFD23F] tracking-wide">
                 {t('levelUp', lang)}
@@ -82,7 +82,7 @@ export const ResultScreen: React.FC = () => {
               {/* Level up logo */}
               <span className="text-7xl block">🎉</span>
               
-              <p className="text-lg font-bold text-slate-700 dark:text-slate-200">
+              <p className="text-lg font-bold text-slate-700">
                 {t('nowLevel', lang).replace('{n}', activeProfile.level.toString())}
               </p>
 
@@ -105,7 +105,7 @@ export const ResultScreen: React.FC = () => {
           <h2 className={`text-3xl font-black ${isSuccess ? 'text-[#3DDC84]' : 'text-[#FF8FB1]'}`}>
             {isSuccess ? t('victory', lang) : t('fail', lang)}
           </h2>
-          <p className="text-xs font-black text-slate-400 dark:text-slate-600 uppercase tracking-wider">
+          <p className="text-xs font-black text-slate-400 uppercase tracking-wider">
             {lang === 'vi' ? mission.level.titleVi : mission.level.title}
           </p>
         </div>
@@ -116,24 +116,24 @@ export const ResultScreen: React.FC = () => {
         </div>
 
         {/* Score Tally Board */}
-        <Card className="bg-slate-50 dark:bg-slate-950/40 p-5 rounded-[24px]">
-          <h3 className="text-sm font-black text-slate-400 dark:text-slate-600 uppercase tracking-wider mb-4 border-b pb-2">
+        <Card className="bg-slate-50 p-5 rounded-[24px]">
+          <h3 className="text-sm font-black text-slate-400 uppercase tracking-wider mb-4 border-b pb-2">
             Score Breakdown
           </h3>
           
-          <div className="space-y-2.5 font-bold text-sm text-slate-600 dark:text-slate-400">
+          <div className="space-y-2.5 font-bold text-sm text-slate-600">
             <div className="flex justify-between">
               <span>{t('baseScore', lang)}</span>
               <span>{session.score.base}</span>
             </div>
             {session.score.accuracyBonus > 0 && (
-              <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
+              <div className="flex justify-between text-emerald-600">
                 <span>{t('accuracyBonus', lang)}</span>
                 <span>+{session.score.accuracyBonus}</span>
               </div>
             )}
             {session.score.speedBonus > 0 && (
-              <div className="flex justify-between text-sky-500 dark:text-sky-400">
+              <div className="flex justify-between text-sky-500">
                 <span>{t('speedBonus', lang)}</span>
                 <span>+{session.score.speedBonus}</span>
               </div>
@@ -151,7 +151,7 @@ export const ResultScreen: React.FC = () => {
               </div>
             )}
             
-            <div className="border-t-2 border-slate-200 dark:border-slate-800 pt-3 flex justify-between items-center text-lg font-black text-slate-800 dark:text-slate-200">
+            <div className="border-t-2 border-slate-200 pt-3 flex justify-between items-center text-lg font-black text-slate-800">
               <span>{t('totalScore', lang)}</span>
               <CoinCounter value={session.score.total} iconSize={22} className="text-xl" />
             </div>
@@ -160,20 +160,20 @@ export const ResultScreen: React.FC = () => {
 
         {/* Performance Metrics chips */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <Card className="p-3 bg-slate-50/50 text-slate-700 dark:text-slate-300">
-            <span className="text-xs font-black block text-slate-400 dark:text-slate-600 uppercase tracking-wide">Accuracy</span>
+          <Card className="p-3 bg-slate-50/50 text-slate-700">
+            <span className="text-xs font-black block text-slate-400 uppercase tracking-wide">Accuracy</span>
             <span className="text-lg font-black">{Math.round(session.metrics.accuracy)}%</span>
           </Card>
-          <Card className="p-3 bg-slate-50/50 text-slate-700 dark:text-slate-300">
-            <span className="text-xs font-black block text-slate-400 dark:text-slate-600 uppercase tracking-wide">Power</span>
+          <Card className="p-3 bg-slate-50/50 text-slate-700">
+            <span className="text-xs font-black block text-slate-400 uppercase tracking-wide">Power</span>
             <span className="text-lg font-black">{session.metrics.typingPower} WPM</span>
           </Card>
-          <Card className="p-3 bg-slate-50/50 text-slate-700 dark:text-slate-300">
-            <span className="text-xs font-black block text-slate-400 dark:text-slate-600 uppercase tracking-wide">Duration</span>
+          <Card className="p-3 bg-slate-50/50 text-slate-700">
+            <span className="text-xs font-black block text-slate-400 uppercase tracking-wide">Duration</span>
             <span className="text-lg font-black">{formatTime(session.metrics.completionTimeMs)}</span>
           </Card>
-          <Card className="p-3 bg-slate-50/50 text-slate-700 dark:text-slate-300">
-            <span className="text-xs font-black block text-slate-400 dark:text-slate-600 uppercase tracking-wide">Mistypes</span>
+          <Card className="p-3 bg-slate-50/50 text-slate-700">
+            <span className="text-xs font-black block text-slate-400 uppercase tracking-wide">Mistypes</span>
             <span className="text-lg font-black">{session.keystrokes.incorrect}</span>
           </Card>
         </div>
@@ -186,7 +186,7 @@ export const ResultScreen: React.FC = () => {
               {session.badgesEarned.map((badgeId) => (
                 <span
                   key={badgeId}
-                  className="px-3 py-1 bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 font-bold text-xs uppercase tracking-wide rounded-full border border-amber-200"
+                  className="px-3 py-1 bg-amber-100 text-amber-700 font-bold text-xs uppercase tracking-wide rounded-full border border-amber-200"
                 >
                   🏅 {t(`earnedBadge`, lang).replace('{name}', badgeId)}
                 </span>

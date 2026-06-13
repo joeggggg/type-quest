@@ -32,6 +32,17 @@ export const AvatarBubble: React.FC<AvatarBubbleProps> = ({
 
   // Render inline vector graphic for full self-containment
   const renderAvatarIcon = (icon: string, color: string, pxSize: number) => {
+    if (!['Orbit', 'Cpu', 'Trees', 'Waves', 'Sparkles', 'Flame'].includes(icon)) {
+      return (
+        <span 
+          style={{ fontSize: `${pxSize * 0.8}px` }} 
+          className="select-none leading-none flex items-center justify-center pointer-events-none"
+        >
+          {icon}
+        </span>
+      );
+    }
+
     switch (icon) {
       case 'Orbit': // Astro Fox
         return (
@@ -99,8 +110,8 @@ export const AvatarBubble: React.FC<AvatarBubbleProps> = ({
       className={`relative flex items-center justify-center rounded-full transition-all duration-200 select-none ${
         sizeClasses[size]
       } ${
-        selected ? 'ring-4 ring-[#FF6B4A] scale-105 shadow-md' : 'hover:scale-105 active:scale-95'
-      } ${locked ? 'bg-slate-200 dark:bg-slate-800' : 'bg-white dark:bg-slate-900'}`}
+        selected ? 'ring-4 ring-[var(--color-brand)] scale-105 shadow-md' : 'hover:scale-105 active:scale-95'
+      } ${locked ? 'bg-slate-200' : 'bg-white'}`}
       style={{
         borderColor: color,
         cursor: locked ? 'not-allowed' : 'pointer',
