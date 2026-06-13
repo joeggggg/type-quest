@@ -1,5 +1,5 @@
 import React from 'react';
-import { Avatar } from '../types';
+import type { Avatar } from '../types';
 
 interface AvatarBubbleProps {
   avatar: Avatar;

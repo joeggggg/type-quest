@@ -1,4 +1,4 @@
-import { DifficultyTier } from '../types';
+import type { DifficultyTier } from '../types';
 
 export const PROMPT_BANK: Record<'en' | 'vi', Record<DifficultyTier, string[]>> = {
   en: {

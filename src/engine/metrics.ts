@@ -1,4 +1,5 @@
-import { PerformanceMetrics, MetricInput } from '../types';
+import type { PerformanceMetrics } from '../types';
+import type { MetricInput } from '../types';
 
 export const safeDiv = (n: number, d: number): number => (d === 0 ? 0 : n / d);
 

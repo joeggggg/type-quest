@@ -1,4 +1,4 @@
-import { Achievement, BadgeContext } from '../types';
+import type { Achievement, BadgeContext } from '../types';
 
 export function checkBadges(ctx: BadgeContext, allAchievements: Achievement[]): string[] {
   const newlyEarned: string[] = [];

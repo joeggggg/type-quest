@@ -6,7 +6,7 @@ import { Card } from '../components/Card';
 import { Button } from '../components/Button';
 import { AvatarBubble } from '../components/AvatarBubble';
 import { AVATARS } from '../content/avatars';
-import { DifficultyTier, Locale } from '../types';
+import type { DifficultyTier } from '../types';
 
 export const ProfileScreen: React.FC = () => {
   const { setScreen } = useGameStore();

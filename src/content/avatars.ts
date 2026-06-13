@@ -1,4 +1,4 @@
-import { Avatar } from '../types';
+import type { Avatar } from '../types';
 
 export const AVATARS: Avatar[] = [
   {

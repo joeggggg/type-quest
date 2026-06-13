@@ -1,4 +1,4 @@
-import { CharCell, CharState } from '../types';
+import type { CharCell, CharState } from '../types';
 
 // Normalization function to strip accents and lowercase characters
 export function normalizeChar(char: string): string {

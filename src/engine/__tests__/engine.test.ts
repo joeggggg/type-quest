@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { calcMetrics, safeDiv } from '../metrics';
+import { calcMetrics } from '../metrics';
 import { calcScore, calcStars } from '../scoring';
-import { levelForXp, xpToNextLevel, isWorldUnlocked, isLevelUnlocked, nextLevel } from '../progression';
+import { levelForXp, xpToNextLevel } from '../progression';
 import { validateInput, normalizeChar, isPunctuation } from '../validation';
 import { checkBadges } from '../badges';
-import { Achievement, UserProfile, RoundSession, Level, StoryWorld } from '../../types';
+import type { Achievement, UserProfile, RoundSession } from '../../types';
 
 describe('metrics.ts', () => {
   it('should handle zero keystrokes without divide-by-zero errors (TC-M01)', () => {

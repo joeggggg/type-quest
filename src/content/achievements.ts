@@ -1,4 +1,4 @@
-import { Achievement, BadgeContext } from '../types';
+import type { Achievement, BadgeContext } from '../types';
 
 export const ACHIEVEMENTS: Achievement[] = [
   {
@@ -82,7 +82,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     icon: 'Star',
     rarity: 'silver',
     unlockRule: (ctx: BadgeContext) => {
-      const totalStars = Object.values(ctx.profile.starsByLevel).reduce((sum, stars) => sum + stars, 0);
+      const totalStars = Object.values(ctx.profile.starsByLevel).reduce((sum: number, stars) => sum + stars, 0);
       // Include current session stars if not updated yet in profile
       return totalStars >= 10;
     }

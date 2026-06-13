@@ -1,4 +1,4 @@
-import { UserProfile, RoundSession, Level, WorldId, KeystrokeTally, RoundOutcome } from '../types';
+import type { UserProfile, RoundSession, Level, WorldId, KeystrokeTally, RoundOutcome } from '../types';
 import { calcMetrics } from './metrics';
 import { calcScore, calcStars } from './scoring';
 import { checkBadges } from './badges';

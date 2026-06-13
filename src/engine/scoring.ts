@@ -1,4 +1,5 @@
-import { ScoreBreakdown, PerformanceMetrics, RoundOutcome, ScoreInput } from '../types';
+import type { ScoreBreakdown, PerformanceMetrics, RoundOutcome } from '../types';
+import type { ScoreInput } from '../types';
 import { safeDiv } from './metrics';
 
 export function calcScore(input: ScoreInput): ScoreBreakdown {

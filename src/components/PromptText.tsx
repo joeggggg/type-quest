@@ -1,16 +1,14 @@
 import React from 'react';
-import { CharCell } from '../types';
+import type { CharCell } from '../types';
 
 interface PromptTextProps {
   cells: CharCell[];
-  cursor: number;
+  cursor?: number;
   isError?: boolean;
 }
 
 export const PromptText: React.FC<PromptTextProps> = ({
   cells,
-  cursor,
-  isError = false,
 }) => {
   return (
     <div 

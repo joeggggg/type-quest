@@ -1,4 +1,4 @@
-import { Locale } from '../types';
+import type { Locale } from '../types';
 
 export const UI_STRINGS: Record<string, Record<Locale, string>> = {
   // Common Navigation

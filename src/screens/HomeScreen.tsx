@@ -8,8 +8,8 @@ import { AvatarBubble } from '../components/AvatarBubble';
 import { AVATARS } from '../content/avatars';
 
 export const HomeScreen: React.FC = () => {
-  const { setScreen, startRound } = useGameStore();
-  const { getActiveProfile, selectProfile, profiles } = useProfileStore();
+  const { setScreen } = useGameStore();
+  const { getActiveProfile, profiles } = useProfileStore();
   
   const activeProfile = getActiveProfile();
   
@@ -193,7 +193,7 @@ export const HomeScreen: React.FC = () => {
       {showStorageAck && (
         <div className="fixed bottom-0 left-0 right-0 p-4 bg-indigo-600 text-white z-50 text-center font-bold flex flex-col sm:flex-row items-center justify-center gap-3">
           <span>{t('storageAcknowledge', lang)}</span>
-          <Button size="sm" variant="secondary" onClick={dismissStorageAck}>
+          <Button variant="secondary" onClick={dismissStorageAck}>
             {t('gotIt', lang)}
           </Button>
         </div>

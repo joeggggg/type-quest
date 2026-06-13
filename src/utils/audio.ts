@@ -1,4 +1,4 @@
-import { SoundSettings } from '../types';
+import type { SoundSettings } from '../types';
 
 let audioCtx: AudioContext | null = null;
 let bgmAudio: HTMLAudioElement | null = null;

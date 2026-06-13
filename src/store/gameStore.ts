@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { GameScreen, ActiveRoundState, Level, StoryWorld, Mission, TypingPrompt, Locale, CharCell, KeystrokeTally } from '../types';
+import type { GameScreen, ActiveRoundState, Level, Mission, TypingPrompt, Locale } from '../types';
 import { WORLDS } from '../content/worlds';
 import { PROMPT_BANK } from '../content/prompts';
 import { validateInput } from '../engine/validation';
@@ -196,10 +196,6 @@ export const useGameStore = create<GameState>((set, get) => ({
 
     if (hasExpired) {
       // Trigger timeout fail
-      const soundSettings = useProfileStore.getState().getActiveProfile()
-        ? { sfxVolume: 1, bgmVolume: 1, muted: false } // Default sound fallbacks if no profile
-        : { sfxVolume: 1, bgmVolume: 1, muted: false };
-      
       const activeProfile = useProfileStore.getState().getActiveProfile()!;
       const profileHistory = useProfileStore.getState().history;
 

@@ -1,4 +1,4 @@
-import { UserProfile, Level, StoryWorld } from '../types';
+import type { UserProfile, Level, StoryWorld } from '../types';
 
 export function levelForXp(xp: number): number {
   let level = 1;

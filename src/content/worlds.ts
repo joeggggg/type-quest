@@ -1,4 +1,4 @@
-import { StoryWorld } from '../types';
+import type { StoryWorld } from '../types';
 
 export const WORLDS: StoryWorld[] = [
   {

@@ -10,10 +10,10 @@ import { StarRating } from '../components/StarRating';
 import { ProgressBar } from '../components/ProgressBar';
 import { AvatarBubble } from '../components/AvatarBubble';
 import { AVATARS } from '../content/avatars';
-import { Level, StoryWorld } from '../types';
+import type { Level, StoryWorld } from '../types';
 
 export const WorldMapScreen: React.FC = () => {
-  const { setScreen, startRound, selectWorld, selectedWorldId } = useGameStore();
+  const { startRound, selectWorld, selectedWorldId } = useGameStore();
   const { getActiveProfile } = useProfileStore();
 
   const activeProfile = getActiveProfile()!;

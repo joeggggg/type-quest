@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { UserProfile, RoundSession, Locale, DifficultyTier } from '../types';
+import type { UserProfile, RoundSession, Locale, DifficultyTier } from '../types';
 import { applyRoundToProfile } from '../engine/result';
 
 const LOCAL_STORAGE_KEY = 'type-quest:v1';

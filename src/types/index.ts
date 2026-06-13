@@ -132,6 +132,18 @@ export interface ScoreBreakdown {
   total: number;           // sum
 }
 
+export interface MetricInput {
+  keystrokes: KeystrokeTally;
+  promptsCompleted: number;
+  targetPrompts: number;
+  wordsTyped: number;
+  startedAt: number;
+  endedAt: number;
+  correctKeystrokeTimestamps: number[];
+  currentStreak: number;
+  bestStreak: number;
+}
+
 export interface PerformanceMetrics {
   hitRate: number;         // %
   incorrectRate: number;   // %
@@ -142,6 +154,16 @@ export interface PerformanceMetrics {
   avgResponseMs: number;   // avg time between correct keystrokes
   currentStreak: number;
   bestStreak: number;
+}
+
+export interface ScoreInput {
+  metrics: PerformanceMetrics;
+  outcome: RoundOutcome;
+  remainingSec: number;
+  timeLimitSec: number;
+  bestStreak: number;
+  promptsCompleted: number;
+  targetPrompts: number;
 }
 
 export interface RoundSession {

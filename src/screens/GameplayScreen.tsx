@@ -7,7 +7,8 @@ import { Button } from '../components/Button';
 import { PromptText } from '../components/PromptText';
 import { ProgressBar } from '../components/ProgressBar';
 import { CoinCounter } from '../components/CoinCounter';
-import { HiddenInput, HiddenInputRef } from '../components/HiddenInput';
+import type { HiddenInputRef } from '../components/HiddenInput';
+import { HiddenInput } from '../components/HiddenInput';
 import { WORLDS } from '../content/worlds';
 
 export const GameplayScreen: React.FC = () => {
@@ -18,7 +19,6 @@ export const GameplayScreen: React.FC = () => {
     resumeRound,
     quitRound,
     handleInputUpdate,
-    setScreen,
   } = useGameStore();
 
   const { getActiveProfile } = useProfileStore();
@@ -82,8 +82,7 @@ export const GameplayScreen: React.FC = () => {
     return null;
   }
 
-  const { mission, promptIndex, cells, remainingSec, tally, currentStreak, bestStreak, status } = activeRound;
-  const currentPrompt = mission.prompts[promptIndex];
+  const { mission, promptIndex, cells, remainingSec, currentStreak, status } = activeRound;
   const world = WORLDS.find((w) => w.id === mission.level.worldId)!;
   const isTimeCritical = remainingSec / mission.level.timeLimitSec < 0.25;
 
@@ -234,7 +233,7 @@ export const GameplayScreen: React.FC = () => {
                 "{mission.storySetup}"
               </p>
               <span className="inline-block px-3 py-1 bg-white/15 rounded-full text-xs font-black uppercase tracking-wide">
-                Target: {getLevelTitle(mission.level)}
+                Target: {mission.level.title}
               </span>
             </div>
 
