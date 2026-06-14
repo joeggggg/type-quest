@@ -5,7 +5,7 @@ import { t } from '../content/locales';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { AvatarBubble } from '../components/AvatarBubble';
-import { AVATARS, resolveAvatar } from '../content/avatars';
+import { resolveAvatar } from '../content/avatars';
 import { Logo } from '../components/Logo';
 import type { AppTheme } from '../types';
 
