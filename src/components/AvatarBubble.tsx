@@ -32,6 +32,17 @@ export const AvatarBubble: React.FC<AvatarBubbleProps> = ({
 
   // Render inline vector graphic for full self-containment
   const renderAvatarIcon = (icon: string, color: string, pxSize: number) => {
+    if (icon.startsWith('/') || icon.endsWith('.svg')) {
+      return (
+        <img
+          src={icon}
+          alt=""
+          style={{ width: `${pxSize}px`, height: `${pxSize}px` }}
+          className="select-none pointer-events-none object-contain"
+        />
+      );
+    }
+
     if (!['Orbit', 'Cpu', 'Trees', 'Waves', 'Sparkles', 'Flame'].includes(icon)) {
       return (
         <span 

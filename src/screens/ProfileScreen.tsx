@@ -22,6 +22,7 @@ export const ProfileScreen: React.FC = () => {
     clearAllData,
     getActiveProfile,
     history,
+    updateProfileAvatar,
   } = useProfileStore();
 
   const activeProfile = getActiveProfile();
@@ -31,7 +32,7 @@ export const ProfileScreen: React.FC = () => {
   const [isCreating, setIsCreating] = useState(profiles.length === 0);
   const [showSelector, setShowSelector] = useState(false);
   const [name, setName] = useState('');
-  const [selectedAvatarId, setSelectedAvatarId] = useState('av_fox');
+  const [selectedAvatarId, setSelectedAvatarId] = useState('av_adventurer_01');
   const [difficulty, setDifficulty] = useState<DifficultyTier>('words');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -44,6 +45,7 @@ export const ProfileScreen: React.FC = () => {
   const [gateAction, setGateAction] = useState<'clear' | 'delete'>('clear');
   const [gateInput, setGateInput] = useState('');
   const [gateError, setGateError] = useState(false);
+  const [showAvatarSelect, setShowAvatarSelect] = useState(false);
 
   const handleCreateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -169,6 +171,11 @@ export const ProfileScreen: React.FC = () => {
                   );
                 })}
               </div>
+              <p className="text-[10px] font-bold text-slate-400 mt-1">
+                {lang === 'vi' 
+                  ? 'Hình đại diện: Adventurer Neutral bởi Lisa Wischofsky, CC BY 4.0 qua DiceBear.' 
+                  : 'Avatars: Adventurer Neutral by Lisa Wischofsky, CC BY 4.0 via DiceBear.'}
+              </p>
             </div>
 
             {/* Difficulty segmented control */}
@@ -287,7 +294,16 @@ export const ProfileScreen: React.FC = () => {
               <div className="flex-1 flex flex-col gap-6 max-w-2xl mx-auto w-full text-left">
                 {/* Main Hero Header Card */}
                 <Card className="p-6 flex flex-col sm:flex-row items-center gap-6 border-[var(--color-border)] bg-[var(--color-bg-card)]">
-                  <AvatarBubble avatar={avatar} size="lg" locked={false} />
+                  <div 
+                    className="relative group cursor-pointer hover:scale-105 active:scale-95 transition-all duration-200" 
+                    onClick={() => setShowAvatarSelect(true)} 
+                    title={lang === 'vi' ? 'Đổi hình đại diện' : 'Change Avatar'}
+                  >
+                    <AvatarBubble avatar={avatar} size="lg" locked={false} />
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-full flex items-center justify-center text-white text-xs font-black">
+                      {lang === 'vi' ? 'ĐỔI' : 'EDIT'}
+                    </div>
+                  </div>
                   <div className="flex-1 text-center sm:text-left space-y-2 w-full">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <h3 className="text-3xl font-black text-slate-800">{activeProfile.name}</h3>
@@ -386,6 +402,55 @@ export const ProfileScreen: React.FC = () => {
                 {t('clearEverything', lang)}
               </Button>
             </div>
+          </Card>
+        </div>
+      )}
+
+      {/* Avatar Change Modal */}
+      {showAvatarSelect && activeProfile && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <Card className="w-full max-w-md bg-white border-[var(--color-border)] p-6 text-center space-y-4">
+            <h3 className="text-2xl font-black text-slate-800">
+              {lang === 'vi' ? 'Đổi Hình Đại Diện' : 'Change Avatar'}
+            </h3>
+            <p className="text-slate-500 font-bold text-sm">
+              {lang === 'vi' 
+                ? 'Chọn một hình đại diện đã mở khóa cho anh hùng của bạn!' 
+                : 'Select an unlocked avatar for your hero!'}
+            </p>
+            <div className="flex flex-wrap justify-center gap-4 py-4 max-h-[50vh] overflow-y-auto">
+              {AVATARS.map((av) => {
+                const isUnlocked = activeProfile.unlockedAvatarIds.includes(av.id);
+                return (
+                  <div key={av.id} className="flex flex-col items-center gap-1">
+                    <AvatarBubble
+                      avatar={av}
+                      selected={activeProfile.avatarId === av.id}
+                      locked={!isUnlocked}
+                      onClick={() => {
+                        if (isUnlocked) {
+                          updateProfileAvatar(av.id);
+                        }
+                      }}
+                      size="md"
+                    />
+                    {!isUnlocked && av.levelRequired && (
+                      <span className="text-[10px] font-black text-red-500 bg-red-50 px-1.5 py-0.5 rounded-full uppercase">
+                        LV {av.levelRequired}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <p className="text-[10px] font-bold text-slate-400">
+              {lang === 'vi' 
+                ? 'Hình đại diện: Adventurer Neutral bởi Lisa Wischofsky, CC BY 4.0 qua DiceBear.' 
+                : 'Avatars: Adventurer Neutral by Lisa Wischofsky, CC BY 4.0 via DiceBear.'}
+            </p>
+            <Button className="w-full" onClick={() => setShowAvatarSelect(false)}>
+              {lang === 'vi' ? 'Đóng' : 'Close'}
+            </Button>
           </Card>
         </div>
       )}

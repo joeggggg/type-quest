@@ -378,6 +378,19 @@ export const HomeScreen: React.FC = () => {
                 </p>
               </div>
 
+              {/* Licenses & Attributions */}
+              <div className="bg-slate-50 p-4 rounded-[16px] space-y-2 border border-slate-100 text-xs">
+                <p className="font-black text-slate-800 uppercase tracking-wider">
+                  ⚖️ {lang === 'vi' ? 'Giấy phép & Bản quyền' : 'Licenses & Attributions'}
+                </p>
+                <p>
+                  <strong>Avatars:</strong> The avatar style <a href="https://www.dicebear.com/styles/adventurer-neutral/" target="_blank" rel="noopener noreferrer" className="text-indigo-650 underline">Adventurer Neutral</a> is a remix of "Adventurer Neutral" by <a href="https://www.instagram.com/lischi_art/" target="_blank" rel="noopener noreferrer" className="text-indigo-650 underline">Lisa Wischofsky</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="text-indigo-650 underline">CC BY 4.0</a>.
+                </p>
+                <p>
+                  <strong>Music:</strong> Background music tracks provided by local assets under standard audio loop usage permissions.
+                </p>
+              </div>
+
               <p>🔧 <strong>Your controls:</strong> you can clear all saved progress anytime via Profile → "Clear My Data."</p>
             </div>
             <Button className="w-full" onClick={() => setShowGrownupsInfo(false)}>Close Panel</Button>

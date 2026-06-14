@@ -72,6 +72,7 @@ interface ProfileState {
   getActiveProfile: () => UserProfile | null;
   updateSoundSettings: (settings: Partial<SoundSettings>) => void;
   setAnalyticsConsent: (consent: 'granted' | 'denied') => void;
+  updateProfileAvatar: (avatarId: string) => void;
 }
 
 export const useProfileStore = create<ProfileState>((set, get) => {
@@ -300,6 +301,33 @@ export const useProfileStore = create<ProfileState>((set, get) => {
         activeProfileId: get().activeProfileId,
         history: get().history,
         analyticsConsent: consent,
+      });
+    },
+
+    updateProfileAvatar: (avatarId: string) => {
+      const activeId = get().activeProfileId;
+      if (!activeId) return;
+
+      const updatedProfiles = get().profiles.map((profile) => {
+        if (profile.id === activeId) {
+          return {
+            ...profile,
+            avatarId,
+          };
+        }
+        return profile;
+      });
+
+      set({ profiles: updatedProfiles });
+      savePersistedState({
+        profiles: updatedProfiles,
+        activeProfileId: activeId,
+        history: get().history,
+        analyticsConsent: get().analyticsConsent,
+      });
+
+      trackEvent('profile_avatar_updated', {
+        avatar_id: avatarId,
       });
     },
   };
