@@ -5,7 +5,8 @@ import { t } from '../content/locales';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { AvatarBubble } from '../components/AvatarBubble';
-import { resolveAvatar } from '../content/avatars';
+import { AVATARS, resolveAvatar } from '../content/avatars';
+import { Logo } from '../components/Logo';
 import type { AppTheme } from '../types';
 
 export const HomeScreen: React.FC = () => {
@@ -38,6 +39,8 @@ export const HomeScreen: React.FC = () => {
     muted: false,
     bgmEnabled: true,
     bgmTheme: 'nintendo' as const,
+    textEffectsEnabled: true,
+    selectedEffect: 'sparkle' as const,
   };
 
   const handleToggleMusic = () => {
@@ -50,6 +53,14 @@ export const HomeScreen: React.FC = () => {
 
   const handleBgmThemeChange = (nextTheme: 'lofi' | 'nintendo' | 'sunny' | 'cozy') => {
     updateSoundSettings({ bgmTheme: nextTheme });
+  };
+
+  const handleToggleTextEffects = () => {
+    updateSoundSettings({ textEffectsEnabled: !soundSettings.textEffectsEnabled });
+  };
+
+  const handleEffectTypeChange = (nextEffect: 'ash' | 'sparkle' | 'fragment') => {
+    updateSoundSettings({ selectedEffect: nextEffect });
   };
 
 
@@ -213,6 +224,49 @@ export const HomeScreen: React.FC = () => {
                       {!soundSettings.muted ? 'ON' : 'OFF'}
                     </button>
                   </div>
+
+                  <div className="flex items-center justify-between border-t border-slate-100 pt-2.5">
+                    <span className="text-xs font-black text-slate-800 uppercase tracking-wider">
+                      {lang === 'vi' ? '✨ Hoạt ảnh' : '✨ Animations'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleToggleTextEffects}
+                      className={`px-3 py-1 rounded-full text-[10px] font-black transition-all cursor-pointer ${
+                        soundSettings.textEffectsEnabled ? 'bg-[var(--color-brand)] text-white' : 'bg-slate-200 text-slate-600'
+                      }`}
+                    >
+                      {soundSettings.textEffectsEnabled ? 'ON' : 'OFF'}
+                    </button>
+                  </div>
+
+                  {soundSettings.textEffectsEnabled && (
+                    <div className="space-y-1.5 border-t border-slate-100 pt-2.5">
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                        {lang === 'vi' ? 'Kiểu hoạt ảnh' : 'Animation Style'}
+                      </span>
+                      <div className="grid grid-cols-3 gap-1">
+                        {([
+                          { id: 'sparkle', label: 'Sparkle' },
+                          { id: 'ash', label: 'Ash' },
+                          { id: 'fragment', label: 'Frag' },
+                        ] as const).map((eff) => (
+                          <button
+                            key={eff.id}
+                            type="button"
+                            onClick={() => handleEffectTypeChange(eff.id)}
+                            className={`py-1 rounded-lg border text-[9px] font-black transition-all text-center cursor-pointer ${
+                              soundSettings.selectedEffect === eff.id
+                                ? 'bg-slate-800 text-white border-slate-800 shadow-sm'
+                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                            }`}
+                          >
+                            {eff.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -245,12 +299,7 @@ export const HomeScreen: React.FC = () => {
 
       {/* Main Branding Section */}
       <div className="flex flex-col items-center text-center my-6">
-        <h1 className="text-6xl font-black text-[var(--color-brand)] tracking-wider mb-2 drop-shadow-[0_4px_10px_rgba(255,107,74,0.25)]">
-          Type Quest
-        </h1>
-        <p className="text-xl font-bold text-slate-500">
-          {t('tagline', lang)}
-        </p>
+        <Logo size="xl" />
       </div>
 
       {/* Vector Hero Art */}

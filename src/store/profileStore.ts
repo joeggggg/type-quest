@@ -126,6 +126,8 @@ export const useProfileStore = create<ProfileState>((set, get) => {
           muted: false,
           bgmEnabled: true,
           bgmTheme: 'nintendo',
+          textEffectsEnabled: true,
+          selectedEffect: 'sparkle',
         },
       };
 
@@ -256,6 +258,8 @@ export const useProfileStore = create<ProfileState>((set, get) => {
             muted: false,
             bgmEnabled: true,
             bgmTheme: 'nintendo',
+            textEffectsEnabled: true,
+            selectedEffect: 'sparkle',
           };
           const newSettings = { ...currentSettings, ...settings };
           

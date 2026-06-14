@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { GameScreen, ActiveRoundState, Level, Mission, TypingPrompt, Locale } from '../types';
+import type { GameScreen, ActiveRoundState, Level, Mission, TypingPrompt, Locale, SoundSettings } from '../types';
 import { WORLDS } from '../content/worlds';
 import { PROMPT_BANK } from '../content/prompts';
 import { validateInput } from '../engine/validation';
@@ -237,12 +237,14 @@ export const useGameStore = create<GameState>((set, get) => ({
       });
 
       // Play synthesized fail drone
-      const soundSettings = activeProfile.soundSettings || {
+      const soundSettings: SoundSettings = activeProfile?.soundSettings || {
         sfxVolume: 1,
         bgmVolume: 1,
         muted: false,
         bgmEnabled: true,
         bgmTheme: 'nintendo' as const,
+        textEffectsEnabled: true,
+        selectedEffect: 'sparkle' as const,
       };
       AudioManager.playFail(soundSettings);
 
@@ -298,12 +300,14 @@ export const useGameStore = create<GameState>((set, get) => ({
     const correctKeystrokeTimestamps = [...round.correctKeystrokeTimestamps];
 
     const activeProfile = useProfileStore.getState().getActiveProfile();
-    const soundSettings = activeProfile?.soundSettings || {
+    const soundSettings: SoundSettings = activeProfile?.soundSettings || {
       sfxVolume: 1,
       bgmVolume: 1,
       muted: false,
       bgmEnabled: true,
       bgmTheme: 'nintendo' as const,
+      textEffectsEnabled: true,
+      selectedEffect: 'sparkle' as const,
     };
 
 
