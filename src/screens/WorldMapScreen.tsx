@@ -9,7 +9,7 @@ import { Button } from '../components/Button';
 import { StarRating } from '../components/StarRating';
 import { ProgressBar } from '../components/ProgressBar';
 import { AvatarBubble } from '../components/AvatarBubble';
-import { AVATARS } from '../content/avatars';
+import { resolveAvatar } from '../content/avatars';
 import type { Level, StoryWorld } from '../types';
 
 export const WorldMapScreen: React.FC = () => {
@@ -19,7 +19,7 @@ export const WorldMapScreen: React.FC = () => {
   const activeProfile = getActiveProfile()!;
   const lang = activeProfile.preferredLanguage;
 
-  const activeAvatar = AVATARS.find((a) => a.id === activeProfile.avatarId)!;
+  const activeAvatar = resolveAvatar(activeProfile.avatarId);
 
   // Selected level for briefing preview modal
   const [previewLevel, setPreviewLevel] = useState<Level | null>(null);

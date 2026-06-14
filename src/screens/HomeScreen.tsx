@@ -5,7 +5,7 @@ import { t } from '../content/locales';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { AvatarBubble } from '../components/AvatarBubble';
-import { AVATARS } from '../content/avatars';
+import { resolveAvatar } from '../content/avatars';
 import type { AppTheme } from '../types';
 
 export const HomeScreen: React.FC = () => {
@@ -108,7 +108,7 @@ export const HomeScreen: React.FC = () => {
     setShowStorageAck(false);
   };
 
-  const activeAvatar = activeProfile ? AVATARS.find(a => a.id === activeProfile.avatarId) : null;
+  const activeAvatar = activeProfile ? resolveAvatar(activeProfile.avatarId) : null;
 
   return (
     <div className="flex flex-col items-center justify-between min-h-[calc(100vh-80px)] max-w-4xl mx-auto px-6 py-8">

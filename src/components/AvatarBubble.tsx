@@ -32,7 +32,7 @@ export const AvatarBubble: React.FC<AvatarBubbleProps> = ({
 
   // Render inline vector graphic for full self-containment
   const renderAvatarIcon = (icon: string, color: string, pxSize: number) => {
-    if (icon.startsWith('/') || icon.endsWith('.svg')) {
+    if (icon.startsWith('/') || icon.startsWith('http://') || icon.startsWith('https://') || icon.endsWith('.svg')) {
       return (
         <img
           src={icon}

@@ -43,89 +43,75 @@ export const AVATARS: Avatar[] = [
     color: '#EC4899',
     unlocked: true,
   },
-  // Level 2
   {
     id: 'av_adventurer_07',
     name: 'Adventurer Gaby',
     icon: '/assets/dice-bear-avatars/adventurer-neutral-1781402078495.svg',
     color: '#3B82F6',
-    unlocked: false,
-    levelRequired: 2,
+    unlocked: true,
   },
   {
     id: 'av_adventurer_08',
     name: 'Adventurer Harley',
     icon: '/assets/dice-bear-avatars/adventurer-neutral-1781402083467.svg',
     color: '#EAB308',
-    unlocked: false,
-    levelRequired: 2,
+    unlocked: true,
   },
   {
     id: 'av_adventurer_09',
     name: 'Adventurer Izzy',
     icon: '/assets/dice-bear-avatars/adventurer-neutral-1781402090342.svg',
     color: '#EF4444',
-    unlocked: false,
-    levelRequired: 2,
+    unlocked: true,
   },
-  // Level 3
   {
     id: 'av_adventurer_10',
     name: 'Adventurer Jesse',
     icon: '/assets/dice-bear-avatars/adventurer-neutral-1781402096821.svg',
     color: '#06B6D4',
-    unlocked: false,
-    levelRequired: 3,
+    unlocked: true,
   },
   {
     id: 'av_adventurer_11',
     name: 'Adventurer Kai',
     icon: '/assets/dice-bear-avatars/adventurer-neutral-1781402101292.svg',
     color: '#F97316',
-    unlocked: false,
-    levelRequired: 3,
+    unlocked: true,
   },
   {
     id: 'av_adventurer_12',
     name: 'Adventurer Leo',
     icon: '/assets/dice-bear-avatars/adventurer-neutral-1781402106424.svg',
     color: '#14B8A6',
-    unlocked: false,
-    levelRequired: 3,
+    unlocked: true,
   },
-  // Level 4
   {
     id: 'av_adventurer_13',
     name: 'Adventurer Morgan',
     icon: '/assets/dice-bear-avatars/adventurer-neutral-1781402110230.svg',
     color: '#6366F1',
-    unlocked: false,
-    levelRequired: 4,
+    unlocked: true,
   },
   {
     id: 'av_adventurer_14',
     name: 'Adventurer Niki',
     icon: '/assets/dice-bear-avatars/adventurer-neutral-1781402118818.svg',
     color: '#D946EF',
-    unlocked: false,
-    levelRequired: 4,
+    unlocked: true,
   },
-  // Level 5
   {
     id: 'av_adventurer_15',
     name: 'Adventurer Ollie',
     icon: '/assets/dice-bear-avatars/adventurer-neutral-1781402126984.svg',
     color: '#84CC16',
-    unlocked: false,
-    levelRequired: 5,
+    unlocked: true,
   },
   {
     id: 'av_adventurer_16',
     name: 'Adventurer Pat',
     icon: '/assets/dice-bear-avatars/adventurer-neutral-1781402132348.svg',
     color: '#FF8FB1',
-    unlocked: false,
-    levelRequired: 5,
+    unlocked: true,
   },
 ];
 
@@ -135,4 +121,17 @@ export function isAvatarUnlocked(avatarId: string, userLevel: number): boolean {
   if (avatar.unlocked) return true;
   if (avatar.levelRequired && userLevel >= avatar.levelRequired) return true;
   return false;
+}
+
+export function resolveAvatar(avatarId: string): Avatar {
+  if (avatarId && (avatarId.startsWith('http://') || avatarId.startsWith('https://'))) {
+    return {
+      id: avatarId,
+      name: 'Custom Hero',
+      icon: avatarId,
+      color: '#8B5CF6',
+      unlocked: true,
+    };
+  }
+  return AVATARS.find((a) => a.id === avatarId) || AVATARS[0];
 }
