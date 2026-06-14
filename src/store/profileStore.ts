@@ -3,6 +3,7 @@ import type { UserProfile, RoundSession, Locale, DifficultyTier, SoundSettings }
 import { applyRoundToProfile } from '../engine/result';
 import { AVATARS } from '../content/avatars';
 import { AudioManager } from '../utils/audio';
+import { initializeGA, trackEvent } from '../utils/analytics';
 
 
 const LOCAL_STORAGE_KEY = 'type-quest:v1';
@@ -21,6 +22,7 @@ function loadPersistedState() {
         profiles: parsed.profiles || [],
         activeProfileId: parsed.activeProfileId || null,
         history: parsed.history || [],
+        analyticsConsent: parsed.analyticsConsent || 'undecided',
       };
     }
   } catch (e) {
@@ -35,6 +37,7 @@ function savePersistedState(state: {
   profiles: UserProfile[];
   activeProfileId: string | null;
   history: RoundSession[];
+  analyticsConsent: 'granted' | 'denied' | 'undecided';
 }) {
   if (!isStorageAvailable || typeof window === 'undefined') return;
   try {
@@ -53,6 +56,7 @@ interface ProfileState {
   profiles: UserProfile[];
   activeProfileId: string | null;
   history: RoundSession[];
+  analyticsConsent: 'granted' | 'denied' | 'undecided';
   
   // Actions
   createProfile: (
@@ -67,6 +71,8 @@ interface ProfileState {
   clearAllData: () => void;
   getActiveProfile: () => UserProfile | null;
   updateSoundSettings: (settings: Partial<SoundSettings>) => void;
+  setAnalyticsConsent: (consent: 'granted' | 'denied') => void;
+  updateProfileAvatar: (avatarId: string) => void;
 }
 
 export const useProfileStore = create<ProfileState>((set, get) => {
@@ -75,11 +81,13 @@ export const useProfileStore = create<ProfileState>((set, get) => {
   const initialProfiles = persisted ? persisted.profiles : [];
   const initialActiveId = persisted ? persisted.activeProfileId : null;
   const initialHistory = persisted ? persisted.history : [];
+  const initialAnalyticsConsent = persisted ? persisted.analyticsConsent : 'undecided';
 
   return {
     profiles: initialProfiles,
     activeProfileId: initialActiveId,
     history: initialHistory,
+    analyticsConsent: initialAnalyticsConsent,
 
     createProfile: (name, avatarId, lang, difficulty) => {
       const trimmedName = name.trim();
@@ -118,6 +126,8 @@ export const useProfileStore = create<ProfileState>((set, get) => {
           muted: false,
           bgmEnabled: true,
           bgmTheme: 'nintendo',
+          textEffectsEnabled: true,
+          selectedEffect: 'sparkle',
         },
       };
 
@@ -132,6 +142,14 @@ export const useProfileStore = create<ProfileState>((set, get) => {
         profiles: updatedProfiles,
         activeProfileId: newProfile.id,
         history: get().history,
+        analyticsConsent: get().analyticsConsent,
+      });
+
+      trackEvent('profile_create', {
+        avatar_id: avatarId,
+        difficulty: difficulty,
+        lang: lang,
+        name_length: trimmedName.length,
       });
 
       return { success: true };
@@ -143,7 +161,17 @@ export const useProfileStore = create<ProfileState>((set, get) => {
         profiles: get().profiles,
         activeProfileId: id,
         history: get().history,
+        analyticsConsent: get().analyticsConsent,
       });
+
+      const selected = get().profiles.find((p) => p.id === id);
+      if (selected) {
+        trackEvent('profile_select', {
+          avatar_id: selected.avatarId,
+          level: selected.level,
+          difficulty: selected.preferredDifficulty,
+        });
+      }
     },
 
     deleteProfile: (id) => {
@@ -161,6 +189,11 @@ export const useProfileStore = create<ProfileState>((set, get) => {
         profiles: updatedProfiles,
         activeProfileId: activeId,
         history: updatedHistory,
+        analyticsConsent: get().analyticsConsent,
+      });
+
+      trackEvent('profile_delete', {
+        remaining_profiles: updatedProfiles.length,
       });
     },
 
@@ -186,14 +219,17 @@ export const useProfileStore = create<ProfileState>((set, get) => {
         profiles: updatedProfiles,
         activeProfileId: get().activeProfileId,
         history: updatedHistory,
+        analyticsConsent: get().analyticsConsent,
       });
     },
 
     clearAllData: () => {
+      trackEvent('clear_all_data');
       set({
         profiles: [],
         activeProfileId: null,
         history: [],
+        analyticsConsent: 'undecided',
       });
       if (typeof window !== 'undefined' && isStorageAvailable) {
         try {
@@ -222,6 +258,8 @@ export const useProfileStore = create<ProfileState>((set, get) => {
             muted: false,
             bgmEnabled: true,
             bgmTheme: 'nintendo',
+            textEffectsEnabled: true,
+            selectedEffect: 'sparkle',
           };
           const newSettings = { ...currentSettings, ...settings };
           
@@ -241,6 +279,59 @@ export const useProfileStore = create<ProfileState>((set, get) => {
         profiles: updatedProfiles,
         activeProfileId: activeId,
         history: get().history,
+        analyticsConsent: get().analyticsConsent,
+      });
+
+      const active = updatedProfiles.find(p => p.id === activeId);
+      if (active && active.soundSettings) {
+        trackEvent('sound_settings_changed', {
+          bgm_enabled: active.soundSettings.bgmEnabled,
+          bgm_theme: active.soundSettings.bgmTheme,
+          sfx_muted: active.soundSettings.muted,
+        });
+      }
+    },
+
+    setAnalyticsConsent: (consent) => {
+      set({ analyticsConsent: consent });
+      if (consent === 'granted') {
+        initializeGA();
+      }
+      trackEvent('analytics_consent_updated', {
+        status: consent,
+      });
+      savePersistedState({
+        profiles: get().profiles,
+        activeProfileId: get().activeProfileId,
+        history: get().history,
+        analyticsConsent: consent,
+      });
+    },
+
+    updateProfileAvatar: (avatarId: string) => {
+      const activeId = get().activeProfileId;
+      if (!activeId) return;
+
+      const updatedProfiles = get().profiles.map((profile) => {
+        if (profile.id === activeId) {
+          return {
+            ...profile,
+            avatarId,
+          };
+        }
+        return profile;
+      });
+
+      set({ profiles: updatedProfiles });
+      savePersistedState({
+        profiles: updatedProfiles,
+        activeProfileId: activeId,
+        history: get().history,
+        analyticsConsent: get().analyticsConsent,
+      });
+
+      trackEvent('profile_avatar_updated', {
+        avatar_id: avatarId,
       });
     },
   };

@@ -14,16 +14,23 @@ Domain types are framework-agnostic and live in `src/types/`. UI-state is kept s
 ### 1.1 Enums & union types
 
 ```ts
+export type Locale = 'en' | 'vi';
+
+export type AppTheme = 'peach' | 'meadow' | 'bubblegum' | 'mint' | 'lavender';
+
 export type DifficultyTier = 'letters' | 'words' | 'phrases' | 'sentences';
 
-export type WorldId = 'space' | 'jungle' | 'ocean' | 'castle' | 'dino';
+export type WorldId = 'space' | 'jungle' | 'ocean' | 'castle' | 'dino' | 'cyber';
 
 export type MissionTemplate =
   | 'space-rescue'   // type words to guide a ship and rescue a pet
   | 'jungle-run'     // type letters to jump platforms
   | 'ocean-quest'    // type phrases to clean the reef
   | 'castle-quest'   // type magic runes to unlock doors
-  | 'dino-dash';     // type fast to escape lava
+  | 'dino-dash'      // type fast to escape lava
+  | 'cyber-city';    // type code to hack firewalls & reboot core
+
+export type LevelVariation = 'standard' | 'time-trial' | 'boss' | 'survival';
 
 export type RoundOutcome = 'success' | 'fail';
 
@@ -39,59 +46,79 @@ export type BadgeRarity = 'bronze' | 'silver' | 'gold';
 ### 1.2 Core domain interfaces
 
 ```ts
+export interface SoundSettings {
+  sfxVolume: number; // 0..1
+  bgmVolume: number; // 0..1
+  muted: boolean;
+  bgmEnabled: boolean;
+  bgmTheme: 'lofi' | 'nintendo' | 'sunny' | 'cozy';
+}
+
 export interface Avatar {
   id: string;
   name: string;        // e.g. "Astro Fox"
-  icon: string;        // lucide icon key or asset id
-  color: string;       // token color
-  unlocked: boolean;
+  icon: string;        // lucide icon key or emoji
+  color: string;       // token color or hex
+  unlocked: boolean;   // default unlocked state
+  levelRequired?: number; // level required to unlock
 }
 
 export interface Level {
   id: string;            // e.g. "space-1"
   worldId: WorldId;
   index: number;         // 1-based order within world
-  title: string;         // "Lost in the Stars"
+  title: string;         // English title
+  titleVi: string;       // Vietnamese title
   tier: DifficultyTier;
   timeLimitSec: number;  // countdown
   targetPrompts: number; // prompts required to complete the objective
   xpReward: number;
-  unlockAtLevel: number; // player level required to unlock the WORLD entry
+  variation?: LevelVariation;
+  position?: { x: number; y: number }; // 3D coordinates mapped onto the world grid
 }
 
 export interface StoryWorld {
   id: WorldId;
-  name: string;              // "Space Rescue"
+  name: string;              // English name
+  nameVi: string;            // Vietnamese name
   template: MissionTemplate;
   theme: { primary: string; accent: string; bg: string }; // token refs
-  blurb: string;             // short kid-safe intro
+  blurb: string;             // short English intro
+  blurbVi: string;           // short Vietnamese intro
   unlockAtLevel: number;
   levels: Level[];
 }
 
 export interface Mission {
   level: Level;
-  storySetup: string;        // "The space fox is drifting away!"
-  objective: string;         // "Type 5 words before the oxygen runs out!"
-  successText: string;       // "You saved the space fox!"
-  failText: string;          // "So close! Let's try again!"
+  storySetup: string;        // English setup
+  storySetupVi: string;      // Vietnamese setup
+  objective: string;         // English objective
+  objectiveVi: string;       // Vietnamese objective
+  successText: string;       // English success text
+  successTextVi: string;     // Vietnamese success text
+  failText: string;          // English fail text
+  failTextVi: string;        // Vietnamese fail text
   prompts: TypingPrompt[];
 }
 
 export interface TypingPrompt {
   id: string;
   tier: DifficultyTier;
-  text: string;              // what the child must type
-  hint?: string;             // optional picture/word cue
+  text: string;              // what the child must type (English)
+  textVi: string;            // what the child must type (Vietnamese)
+  hint?: string;
+  hintVi?: string;
 }
 
 export interface Achievement {
   id: string;
-  name: string;              // "First Rescue"
-  description: string;       // "Win your very first mission!"
+  name: string;
+  nameVi: string;
+  description: string;
+  descriptionVi: string;
   icon: string;
   rarity: BadgeRarity;
-  // pure predicate evaluated against profile + latest session
   unlockRule: (ctx: BadgeContext) => boolean;
 }
 
@@ -102,13 +129,15 @@ export interface UserProfile {
   level: number;             // hero level (from XP)
   xp: number;
   totalScore: number;
+  preferredLanguage: Locale;
   preferredDifficulty: DifficultyTier;
   unlockedWorldIds: WorldId[];
   unlockedAvatarIds: string[];
   earnedBadgeIds: string[];
   bestScores: Record<string /*levelId*/, number>;
   starsByLevel: Record<string /*levelId*/, 0 | 1 | 2 | 3>;
-  createdAt: string;         // ISO
+  createdAt: string;         // ISO timestamp
+  soundSettings?: SoundSettings;
 }
 ```
 
@@ -128,17 +157,39 @@ export interface ScoreBreakdown {
   streakBonus: number;
   objectiveBonus: number;  // mission-specific objective met
   timeBonus: number;       // remaining-time reward
-  total: number;           // sum, after combo cap
+  total: number;           // sum
 }
 
 export interface PerformanceMetrics {
   hitRate: number;         // %
   incorrectRate: number;   // %
-  accuracy: number;        // %  (== hitRate for keystroke model)
+  accuracy: number;        // %
   completionRate: number;  // % of target prompts completed
   completionTimeMs: number;
   typingPower: number;     // child-friendly WPM-equivalent
   avgResponseMs: number;   // avg time between correct keystrokes
+  currentStreak: number;
+  bestStreak: number;
+}
+
+export interface ScoreInput {
+  metrics: PerformanceMetrics;
+  outcome: RoundOutcome;
+  remainingSec: number;
+  timeLimitSec: number;
+  bestStreak: number;
+  promptsCompleted: number;
+  targetPrompts: number;
+}
+
+export interface MetricInput {
+  keystrokes: KeystrokeTally;
+  promptsCompleted: number;
+  targetPrompts: number;
+  wordsTyped: number;
+  startedAt: number;
+  endedAt: number;
+  correctKeystrokeTimestamps: number[];
   currentStreak: number;
   bestStreak: number;
 }
@@ -178,10 +229,13 @@ export interface ActiveRoundState {
   bestStreak: number;
   wordsTyped: number;
   status: 'briefing' | 'active' | 'paused' | 'success' | 'fail';
+  correctKeystrokeTimestamps: number[]; // for avg response calculations
 }
 
 export interface GameState {
   screen: GameScreen;
+  theme: AppTheme;
+  soundSettings: SoundSettings;
   activeProfileId: string | null;
   profiles: UserProfile[];
   history: RoundSession[];

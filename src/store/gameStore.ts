@@ -1,11 +1,12 @@
 import { create } from 'zustand';
-import type { GameScreen, ActiveRoundState, Level, Mission, TypingPrompt, Locale } from '../types';
+import type { GameScreen, ActiveRoundState, Level, Mission, TypingPrompt, Locale, SoundSettings } from '../types';
 import { WORLDS } from '../content/worlds';
 import { PROMPT_BANK } from '../content/prompts';
 import { validateInput } from '../engine/validation';
 import { buildRoundSession } from '../engine/result';
 import { useProfileStore } from './profileStore';
 import { AudioManager } from '../utils/audio';
+import { trackEvent } from '../utils/analytics';
 
 interface GameState {
   screen: GameScreen;
@@ -90,6 +91,16 @@ function generateMission(level: Level, lang: Locale): Mission {
       failText = 'Lava reached the nest! Try again to carry the eggs to safety!';
       failTextVi = 'Nham thạch đã tràn qua mất rồi! Bé thử lại để đưa ổ trứng đến nơi an toàn nhé!';
       break;
+    case 'cyber-city':
+      storySetup = 'The central AI core has been infected with a firewall block!';
+      storySetupVi = 'Lõi AI trung tâm đang bị lây nhiễm bởi mã khóa tường lửa!';
+      objective = `Type ${level.targetPrompts} lines of code to override security and reboot the core!`;
+      objectiveVi = `Gõ đúng ${level.targetPrompts} dòng mã để vượt qua bảo mật và khởi động lại lõi!`;
+      successText = 'System override complete! The AI core is clean and active!';
+      successTextVi = 'Ghi đè hệ thống thành công! Lõi AI đã sạch và hoạt động bình thường!';
+      failText = 'Connection lost! Firewall blocked our hacking signal!';
+      failTextVi = 'Mất kết nối rồi! Tường lửa đã chặn tín hiệu bẻ khóa của chúng ta!';
+      break;
   }
 
   // 2. Select prompts from prompt bank
@@ -143,6 +154,14 @@ export const useGameStore = create<GameState>((set, get) => ({
     const firstPrompt = mission.prompts[0];
 
     const validation = validateInput(firstPrompt.text, '', false);
+
+    // Track round start
+    trackEvent('game_round_start', {
+      world_id: level.worldId,
+      level_id: level.id,
+      difficulty_tier: level.tier,
+      time_limit_sec: level.timeLimitSec,
+    });
 
     set({
       screen: 'gameplay',
@@ -218,18 +237,33 @@ export const useGameStore = create<GameState>((set, get) => ({
       });
 
       // Play synthesized fail drone
-      const soundSettings = activeProfile.soundSettings || {
+      const soundSettings: SoundSettings = activeProfile?.soundSettings || {
         sfxVolume: 1,
         bgmVolume: 1,
         muted: false,
         bgmEnabled: true,
         bgmTheme: 'nintendo' as const,
+        textEffectsEnabled: true,
+        selectedEffect: 'sparkle' as const,
       };
       AudioManager.playFail(soundSettings);
 
 
       // Save to profile store
       useProfileStore.getState().addRoundSession(completedSession);
+
+      // Track round failure
+      trackEvent('game_round_end', {
+        world_id: completedSession.worldId,
+        level_id: completedSession.levelId,
+        outcome: 'fail',
+        stars: completedSession.stars,
+        wpm: completedSession.metrics.typingPower,
+        accuracy: completedSession.metrics.accuracy,
+        score: completedSession.score.total,
+        best_streak: completedSession.metrics.bestStreak,
+        duration_sec: Math.round((completedSession.endedAt - completedSession.startedAt) / 1000),
+      });
 
       set({
         screen: 'result',
@@ -266,12 +300,14 @@ export const useGameStore = create<GameState>((set, get) => ({
     const correctKeystrokeTimestamps = [...round.correctKeystrokeTimestamps];
 
     const activeProfile = useProfileStore.getState().getActiveProfile();
-    const soundSettings = activeProfile?.soundSettings || {
+    const soundSettings: SoundSettings = activeProfile?.soundSettings || {
       sfxVolume: 1,
       bgmVolume: 1,
       muted: false,
       bgmEnabled: true,
       bgmTheme: 'nintendo' as const,
+      textEffectsEnabled: true,
+      selectedEffect: 'sparkle' as const,
     };
 
 
@@ -344,6 +380,28 @@ export const useGameStore = create<GameState>((set, get) => ({
         // Play victory chime and trigger profile save
         AudioManager.playSuccess(soundSettings);
         useProfileStore.getState().addRoundSession(completedSession);
+
+        // Track round success
+        trackEvent('game_round_end', {
+          world_id: completedSession.worldId,
+          level_id: completedSession.levelId,
+          outcome: 'success',
+          stars: completedSession.stars,
+          wpm: completedSession.metrics.typingPower,
+          accuracy: completedSession.metrics.accuracy,
+          score: completedSession.score.total,
+          best_streak: completedSession.metrics.bestStreak,
+          duration_sec: Math.round((completedSession.endedAt - completedSession.startedAt) / 1000),
+        });
+
+        // Also track any newly unlocked badges/achievements
+        if (completedSession.badgesEarned && completedSession.badgesEarned.length > 0) {
+          completedSession.badgesEarned.forEach((badgeId) => {
+            trackEvent('badge_unlock', {
+              badge_id: badgeId,
+            });
+          });
+        }
 
         set({
           screen: 'result',

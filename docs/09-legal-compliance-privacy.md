@@ -11,17 +11,13 @@
 
 ## 1. Compliance Posture (the headline)
 
-📌 **TypeQuest v1 is "privacy-by-design / data-minimal".** All data stays on the child's device
-(localStorage), there is **no backend, no account, no login, no transmission of personal data to any
-server, no third-party tracking, no ads, no chat, and no external links**. This collapses most regulatory
-obligations to: a clear privacy notice, a parental information surface, content safety, accessibility, and
-honest handling of the small amount of locally-stored data.
+📌 **TypeQuest v1 is "privacy-by-design / data-minimal".** The main application operates offline-first with all gameplay data staying on the child's device (`localStorage`). There is **no backend, no user accounts, no login, no third-party advertisements, and no chat interface**. Standard anonymous performance metrics are tracked via Google Analytics, but this tracking is strictly gated by a **parental cookie consent banner** and does not collect any personally identifiable information (PII).
 
 | Trigger that *raises* compliance burden | In v1? | If added (Phase 2) |
 |---|---|---|
 | Personal data leaves the device | ❌ No | Full COPPA/GDPR/PDPD obligations apply |
 | Accounts / authentication | ❌ No | Verifiable parental consent + auth security |
-| Behavioural analytics / tracking | ❌ No | Consent + DPIA; no child profiling for ads |
+| Behavioural analytics / tracking | ⚠️ Restricted | Gated by parent cookie consent; GA4 only |
 | Third-party SDKs / ads | ❌ No | Vendor due diligence + consent |
 | User-to-user communication | ❌ No | Moderation + safety obligations |
 | Server storage of child data | ❌ No | Encryption, retention, breach notification |
@@ -59,6 +55,8 @@ interests of the child" design duties still apply.
 | Round history (metrics, timestamps) | Generated | Non-personal | localStorage | No | Device-local performance only |
 | Profile id (uuid) | Generated | Pseudonymous, device-local | localStorage | No | Not linked to identity |
 | Technical logs (errors) | Runtime | Non-personal, dev-only | Console / memory | No | No PII; see §8 |
+| GA Client ID (`typequest_ga_client_id`) | Generated | Technical Pseudonymous ID | localStorage | Yes (to GA) | Used to aggregate anonymous stats; only sent if consent granted |
+| Gameplay Events (starts, ends, level unlocks) | Generated | Anonymous usage metrics | RAM / Network | Yes (to GA) | Sent via gtag.js & Measurement Protocol (no PII) |
 
 📌 No special-category data, no biometrics, no location, no contacts, no device identifiers transmitted.
 
@@ -81,32 +79,24 @@ interests of the child" design duties still apply.
 
 ## 5. Consent Model
 
-### 5.1 v1 (no backend)
-Because no personal data is **collected by an operator** (it never leaves the device), formal *verifiable
-parental consent* is **not legally required** in v1. We still implement two lightweight surfaces as good
-practice and app-store readiness:
+### 5.1 v1 Cookie Consent Banner (Parental Consent Gating)
+Since Google Analytics v4 has been integrated to compile baseline anonymous usage analytics, we enforce an explicit parental cookie consent banner upon profile generation and within app settings:
 
 | Surface | Purpose | Type |
 |---|---|---|
 | **First-run "For Grown-ups" notice** | Tell parents what the app does & stores (on-device only) | Informational (no PII) |
-| **Local-storage acknowledgement** | Brief, child-neutral note that progress is saved on this device | Notice (not a cookie-consent banner — no tracking cookies used) |
+| **Parental Cookie Consent Banner** | Explicitly requests permission to load Google Analytics tracking cookies/scripts | Opt-In (Defaulting to 'undecided' / blocked) |
 
-> We deliberately **avoid a cookie-consent banner** because we use **no tracking cookies/SDKs**.
-> localStorage here is "strictly necessary" functional storage (game state), which is exempt from
-> consent-banner requirements under ePrivacy/GDPR guidance.
+- **Strict Gating:** By default, GA script loading is entirely blocked. The `initializeGA()` call reads `analyticsConsent` from `localStorage`.
+- **Option 'granted':** GTag script is loaded dynamically in the browser head. Client-side event tracking and GA4 Measurement Protocol post requests are authorized.
+- **Option 'denied' or 'undecided':** No third-party scripts are downloaded, no telemetry is pushed. The application remains completely isolated.
 
 ### 5.2 Parental Gate (app-store best practice)
-For any "grown-up only" action (view full privacy policy, *Phase-2* external links, *Phase-2* purchases),
-gate behind a **non-trivial parental challenge** that a young child can't easily pass (e.g., "Type the year
-2026 in numbers" or a simple multiplication) — per Apple Kids / Google Families guidance. **Never** use the
-gate to collect data.
+For any "grown-up only" action (view full privacy policy, cookie consent toggle, external developer links, clearing all local profiles), we gate behind a **non-trivial parental challenge** (e.g. "Type the year 2026 in numbers" or solving a simple arithmetic quiz) — per Apple Kids / Google Families guidance.
 
-### 5.3 Phase-2 consent (only if backend/analytics/accounts added) — flagged, not built
-| Feature | Required consent |
-|---|---|
-| Cloud sync / accounts | **Verifiable parental consent** (COPPA), parent + child≥7 consent (PDPD), lawful basis (GDPR Art.8) |
-| Analytics on children | DPIA + parental consent; no ad profiling |
-| Push notifications | OS permission + parental awareness |
+### 5.3 Consent Mechanics Flow (Analytics Integration)
+- The consent settings reside within the immutable `UserProfile` structure under `soundSettings` and key-value slices.
+- The player can alter their consent status at any time in the Profile Settings panel. Switching from `'granted'` to `'denied'` immediately halts telemetry tracking without requiring page restarts.
 
 ---
 
@@ -264,10 +254,10 @@ the game better. No names, no tracking, no ads — ever. You can turn this off a
 | FR-CMP2 | Provide Terms of Use + full Privacy Policy links (footer) | Must | §6 |
 | FR-CMP3 | "Clear my data" + per-profile delete controls | Must | §9 |
 | FR-CMP4 | Parental gate for grown-up-only actions | Must | §5.2 |
-| FR-CMP5 | First-run local-storage acknowledgement | Should | §5.1 |
+| FR-CMP5 | Parental Cookie Consent Banner gating Google Analytics (v4) script loading | Must | §5.1 |
 | FR-CMP6 | Nickname nudge: discourage real names in hero-name field | Must | §1, §3 |
-| FR-CMP7 | (Nice-to-have) Export my progress as JSON | Could | §9 |
-| NFR-CMP1 | No third-party tracking SDKs, ads, or external links in v1 | Must | §1 |
+| FR-CMP7 | Provide localized error messages and help notices in English & Vietnamese | Must | §7 |
+| NFR-CMP1 | No third-party tracking SDKs or ads, except privacy-preserving Google Analytics gated by parental consent | Must | §1, §5.1 |
 | NFR-CMP2 | All traffic over HTTPS/TLS + HSTS | Must | §10.2 |
 | NFR-CMP3 | No PII in any log; no raw keystroke persistence | Must | §8 |
 | NFR-CMP4 | Age-appropriate, no dark patterns (best-interests-of-child) | Must | §4 |

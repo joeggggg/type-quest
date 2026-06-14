@@ -34,8 +34,11 @@ states, navigation/UX flows, interaction & motion, accessibility, responsive beh
 | `Toast` | `tone: success\|info`, `message` | enter, idle, exit | Encouraging cues only |
 | `ConfettiBurst` | `fire` | — | Win celebration (reduced-motion: skip) |
 | `TrendChart` | `series: number[]`, `label` | empty, loaded | Lazy-loaded; simple SVG line/bar |
-| `WorldTile` | `world`, `locked`, `progress` | locked, unlocked, completed | World map node |
-| `EmptyState` | `illustration`, `title`, `cta` | — | History/Achievements when empty |
+| `ThreeWorldMap` | `activeProfile`, `activeAvatar` | standard, devMode | 3D WebGL world map with driving physics |
+| `InteractiveMap` | `activeProfile`, `activeAvatar` | 2D canvas | Fallback flat grid canvas map |
+| `TextSprite` | `text`, `yOffset` | bobbing sine animation | Canvas-based billboarding tooltip labels above checkpoints |
+| `WeatherOverlay` | `weather`, `time` | sunny, rainy, snowy, windy, sunrise, sunset, night | Environmental particle effects and time lighting shading |
+| `ConsentBanner` | `onAccept`, `onDecline` | visible, hidden | Cookies & GA tracking policy parental gating |
 
 All interactive components: keyboard-focusable, visible focus ring (`brand`, 3px), `aria-label` on
 icon-only variants.
@@ -87,22 +90,22 @@ only World 1 / Level 1 unlocked + a one-line coach tip ("Tap the glowing star to
 | Profile cards | Card grid | existing heroes (avatar, name, level, XP bar) | default/selected |
 | "+ New Hero" | Card | create flow | — |
 | Name field | Text input | placeholder "Hero name" | idle, error(empty/too long) |
-| Avatar picker | AvatarBubble grid | ≥6 avatars | locked/unlocked/selected |
-| Difficulty toggle | Segmented | Easy / Normal | — |
-| Save CTA | Primary lg | "Start Adventure" | disabled until valid |
+| Avatar Selector | Tab switcher | "Standard Icons" vs "Avatar Mixer" | — |
+| Avatar Mixer | Customizer | Pick skin tone, eyes, eyebrows, mouth, hair type, hair color, glasses | Live SVG updating via DiceBear API |
+| Language select | Dropdown | English / Tiếng Việt | — |
+| Difficulty toggle | Segmented | Easy / Normal / Hard | — |
+| Save CTA | Primary lg | "Start Adventure" | disabled until name valid |
 
 **States:** Loading(boot read) → Idle → Saving → Error(name invalid, inline). See validation in Data Dictionary §3.
 
-### 4.3 World Map
+### 4.3 World Map (WebGL 3D & 2D Fallback)
 | Element | Type | Content | State |
 |---------|------|---------|-------|
-| World selector | WorldTile row/map | 5 worlds | locked(level gate)/unlocked/completed |
-| Level nodes | Card/node + StarRating | levels in selected world | locked/unlocked/completed(stars) |
-| Mission preview | Card | story blurb + objective + tier badge | — |
-| Header | Static | hero avatar, level, XP bar, coins | — |
-| Start CTA | Primary lg | "Start Mission" | disabled if level locked |
-
-Locked tile: greyed + lock icon + "Reach Level N" tooltip.
+| 3D Terrain | WebGL Canvas | 32x32 grid with space, cyber, jungle, castle, lava, ocean beach, and grass fallbacks | Dynamic driving physics (WASD/Arrows controls) |
+| Checkpoint flag | 3D mesh | Flag pole and floating billboard text sprite tooltip (e.g. "M1: Launch Pad") | Tooltips bob up/down via sine wave animation |
+| Weather HUD | Overlay panel | Weather: Sunny/Rainy/Snowy/Windy. Time: Day/Sunrise/Sunset/Night | Displays current environment states; triggers rain/snow particle systems |
+| Headlights | 3D Spotlights | Dual cones projected ahead of the car | Auto-enables during Night time state, projecting shadow maps |
+| Volume Control | Floating panels | BGM theme selector (lofi, cozy...) and volume sliders (SFX & Music) | Bypasses browser autoplay restrictions via click listeners |
 
 ### 4.4 Gameplay (the heart)
 ```
@@ -199,18 +202,18 @@ Gameplay prompt font scales: 28px mobile → 32px tablet → 40px desktop. Alway
 
 ## 8. Microcopy / Content (child-safe, encouraging)
 
-| Context | Copy |
-|---------|------|
-| Empty name error | "Your hero needs a name! 😊" |
-| Name too long | "Let's keep it short and snappy!" |
-| Round success | "Amazing! You saved the space fox! ⭐" |
-| Round fail | "So close! Want to try again? You've got this!" |
-| Streak | "Nice streak! 🔥 Keep going!" |
-| Level up | "Level up! You're now Level {n}! 🎉" |
-| New badge | "New badge: {name}!" |
-| Locked level | "Finish the last mission to unlock this one!" |
-| Locked world | "Reach Level {n} to explore {world}!" |
-| History empty | "No adventures yet — your story starts now!" |
-| Storage warning (dev only) | (silent to child; logged for developer) |
+| Context | English Copy | Vietnamese Copy |
+|---------|--------------|-----------------|
+| Empty name error | "Your hero needs a name! 😊" | "Người hùng cần một cái tên nè! 😊" |
+| Name too long | "Let's keep it short and snappy!" | "Hãy đặt tên ngắn gọn và dễ thương nhé!" |
+| Round success | "Amazing! You saved the space fox! ⭐" | "Tuyệt vời! Bé đã giải cứu chú Cáo Không Gian! ⭐" |
+| Round fail | "So close! Want to try again? You've got this!" | "Sắp được rồi! Bé có muốn thử lại không? Cố lên nào!" |
+| Streak | "Nice streak! 🔥 Keep going!" | "Chuỗi gõ đúng tuyệt vời! 🔥 Tiếp tục nào!" |
+| Level up | "Level up! You're now Level {n}! 🎉" | "Lên cấp rồi! Bé giờ là Cấp {n}! 🎉" |
+| New badge | "New badge: {name}!" | "Huy hiệu mới: {name}!" |
+| Locked level | "Finish the last mission to unlock this one!" | "Hoàn thành nhiệm vụ trước để mở khóa nhé!" |
+| Locked world | "Reach Level {n} to explore {world}!" | "Đạt Cấp {n} để khám phá {world}!" |
+| Weather Change | "Weather update: It is now {weather}! ⛅" | "Cập nhật thời tiết: Trời đang {weather}! ⛅" |
+| Consent banner | "We use cookies to make TypeQuest better. Ask a parent to help you select choice." | "Chúng mình dùng cookie để giúp TypeQuest tốt hơn. Nhờ bố mẹ giúp bé chọn nhé." |
 
 **Tone rules:** never "wrong/failed/bad". Mistakes → "oops, try again". Always offer a clear next step.

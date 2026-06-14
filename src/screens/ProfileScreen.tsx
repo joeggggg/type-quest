@@ -5,11 +5,76 @@ import { t } from '../content/locales';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
 import { AvatarBubble } from '../components/AvatarBubble';
-import { AVATARS } from '../content/avatars';
+import { AVATARS, resolveAvatar } from '../content/avatars';
 import type { DifficultyTier } from '../types';
 import { xpToNextLevel } from '../engine/progression';
 import { ProgressBar } from '../components/ProgressBar';
 import { PracticeHeatmap } from '../components/PracticeHeatmap';
+
+const skinTones = [
+  { label: 'Light', value: 'f2d3b1' },
+  { label: 'Tan', value: 'ecad80' },
+  { label: 'Warm Brown', value: '9e5622' },
+  { label: 'Dark Brown', value: '763900' },
+];
+
+const hairStyles = [
+  { label: 'Curly Bangs', value: 'long01' },
+  { label: 'Straight Pigtails', value: 'long12' },
+  { label: 'Curly Long', value: 'long15' },
+  { label: 'Wavy Bob', value: 'long19' },
+  { label: 'Spiky Short', value: 'short01' },
+  { label: 'Clean Cut', value: 'short06' },
+  { label: 'Bangs Short', value: 'short08' },
+  { label: 'Messy Crop', value: 'short12' },
+  { label: 'None/Bald', value: 'none' },
+];
+
+const hairColors = [
+  { label: 'Black', value: '0e0e0e' },
+  { label: 'Brown', value: '6a4e35' },
+  { label: 'Blonde', value: 'e5d7a3' },
+  { label: 'Red', value: 'ab2a18' },
+  { label: 'Purple', value: '592454' },
+  { label: 'Blue', value: '85c2c6' },
+];
+
+const eyeStyles = [
+  { label: 'Happy', value: 'variant01' },
+  { label: 'Smile', value: 'variant02' },
+  { label: 'Open', value: 'variant04' },
+  { label: 'Stars', value: 'variant08' },
+  { label: 'Glasses', value: 'variant14' },
+  { label: 'Wink', value: 'variant22' },
+  { label: 'Curious', value: 'variant25' },
+  { label: 'Cry', value: 'variant26' },
+];
+
+const eyebrowStyles = [
+  { label: 'Default', value: 'variant01' },
+  { label: 'Angry', value: 'variant02' },
+  { label: 'Worried', value: 'variant06' },
+  { label: 'Flat', value: 'variant07' },
+  { label: 'Raised', value: 'variant10' },
+];
+
+const mouthStyles = [
+  { label: 'Smile', value: 'variant01' },
+  { label: 'Grin', value: 'variant02' },
+  { label: 'Open Laugh', value: 'variant07' },
+  { label: 'Tongue Out', value: 'variant12' },
+  { label: 'Neutral', value: 'variant18' },
+  { label: 'Doubt', value: 'variant20' },
+  { label: 'Ooh', value: 'variant26' },
+  { label: 'Frown', value: 'variant29' },
+];
+
+const glassesStyles = [
+  { label: 'None', value: 'none' },
+  { label: 'Round', value: 'variant01' },
+  { label: 'Aviator', value: 'variant02' },
+  { label: 'Square', value: 'variant05' },
+];
 
 export const ProfileScreen: React.FC = () => {
   const { setScreen } = useGameStore();
@@ -22,6 +87,7 @@ export const ProfileScreen: React.FC = () => {
     clearAllData,
     getActiveProfile,
     history,
+    updateProfileAvatar,
   } = useProfileStore();
 
   const activeProfile = getActiveProfile();
@@ -31,7 +97,7 @@ export const ProfileScreen: React.FC = () => {
   const [isCreating, setIsCreating] = useState(profiles.length === 0);
   const [showSelector, setShowSelector] = useState(false);
   const [name, setName] = useState('');
-  const [selectedAvatarId, setSelectedAvatarId] = useState('av_fox');
+  const [selectedAvatarId, setSelectedAvatarId] = useState('av_adventurer_01');
   const [difficulty, setDifficulty] = useState<DifficultyTier>('words');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -44,6 +110,15 @@ export const ProfileScreen: React.FC = () => {
   const [gateAction, setGateAction] = useState<'clear' | 'delete'>('clear');
   const [gateInput, setGateInput] = useState('');
   const [gateError, setGateError] = useState(false);
+  const [showAvatarSelect, setShowAvatarSelect] = useState(false);
+  const [activeTab, setActiveTab] = useState<'standard' | 'mixer'>('standard');
+  const [mixerSkin, setMixerSkin] = useState('f2d3b1');
+  const [mixerHair, setMixerHair] = useState('short01');
+  const [mixerHairColor, setMixerHairColor] = useState('0e0e0e');
+  const [mixerEyes, setMixerEyes] = useState('variant01');
+  const [mixerEyebrows, setMixerEyebrows] = useState('variant01');
+  const [mixerMouth, setMixerMouth] = useState('variant01');
+  const [mixerGlasses, setMixerGlasses] = useState('none');
 
   const handleCreateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -169,6 +244,11 @@ export const ProfileScreen: React.FC = () => {
                   );
                 })}
               </div>
+              <p className="text-[10px] font-bold text-slate-400 mt-1">
+                {lang === 'vi' 
+                  ? 'Hình đại diện: Adventurer Neutral bởi Lisa Wischofsky, CC BY 4.0 qua DiceBear.' 
+                  : 'Avatars: Adventurer Neutral by Lisa Wischofsky, CC BY 4.0 via DiceBear.'}
+              </p>
             </div>
 
             {/* Difficulty segmented control */}
@@ -213,7 +293,7 @@ export const ProfileScreen: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-4">
             {/* Profiles Cards */}
             {profiles.map((profile) => {
-              const avatar = AVATARS.find((a) => a.id === profile.avatarId)!;
+              const avatar = resolveAvatar(profile.avatarId);
               const isActive = activeProfileId === profile.id;
               
               return (
@@ -278,7 +358,7 @@ export const ProfileScreen: React.FC = () => {
         /* HERO DETAILED DASHBOARD VIEW */
         activeProfile && (
           (() => {
-            const avatar = AVATARS.find((a) => a.id === activeProfile.avatarId)!;
+            const avatar = resolveAvatar(activeProfile.avatarId);
             const progress = xpToNextLevel(activeProfile.xp);
             // Filter history logs for the active profile
             const profileHistory = history.filter((s) => s.profileId === activeProfile.id);
@@ -287,7 +367,16 @@ export const ProfileScreen: React.FC = () => {
               <div className="flex-1 flex flex-col gap-6 max-w-2xl mx-auto w-full text-left">
                 {/* Main Hero Header Card */}
                 <Card className="p-6 flex flex-col sm:flex-row items-center gap-6 border-[var(--color-border)] bg-[var(--color-bg-card)]">
-                  <AvatarBubble avatar={avatar} size="lg" locked={false} />
+                  <div 
+                    className="relative group cursor-pointer hover:scale-105 active:scale-95 transition-all duration-200" 
+                    onClick={() => setShowAvatarSelect(true)} 
+                    title={lang === 'vi' ? 'Đổi hình đại diện' : 'Change Avatar'}
+                  >
+                    <AvatarBubble avatar={avatar} size="lg" locked={false} />
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-full flex items-center justify-center text-white text-xs font-black">
+                      {lang === 'vi' ? 'ĐỔI' : 'EDIT'}
+                    </div>
+                  </div>
                   <div className="flex-1 text-center sm:text-left space-y-2 w-full">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <h3 className="text-3xl font-black text-slate-800">{activeProfile.name}</h3>
@@ -386,6 +475,239 @@ export const ProfileScreen: React.FC = () => {
                 {t('clearEverything', lang)}
               </Button>
             </div>
+          </Card>
+        </div>
+      )}
+
+      {/* Avatar Change Modal */}
+      {showAvatarSelect && activeProfile && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <Card className="w-full max-w-md bg-white border-[var(--color-border)] p-6 text-center space-y-4">
+            <h3 className="text-2xl font-black text-slate-800">
+              {lang === 'vi' ? 'Đổi Hình Đại Diện' : 'Change Avatar'}
+            </h3>
+
+            {/* Tab selection headers */}
+            <div className="flex border-b border-slate-200 font-black text-sm">
+              <button
+                type="button"
+                className={`flex-1 pb-3 text-center transition-all cursor-pointer ${
+                  activeTab === 'standard'
+                    ? 'border-b-4 border-[var(--color-brand)] text-[var(--color-brand)]'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+                onClick={() => setActiveTab('standard')}
+              >
+                {lang === 'vi' ? 'Mặc định' : 'Standard'}
+              </button>
+              <button
+                type="button"
+                className={`flex-1 pb-3 text-center transition-all cursor-pointer ${
+                  activeTab === 'mixer'
+                    ? 'border-b-4 border-[var(--color-brand)] text-[var(--color-brand)]'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+                onClick={() => setActiveTab('mixer')}
+              >
+                {lang === 'vi' ? 'Tự thiết kế (Mixer)' : 'Avatar Mixer'}
+              </button>
+            </div>
+
+            {activeTab === 'standard' ? (
+              <>
+                <p className="text-slate-500 font-bold text-xs">
+                  {lang === 'vi' 
+                    ? 'Chọn một hình đại diện đã mở khóa cho anh hùng của bạn!' 
+                    : 'Select an unlocked avatar for your hero!'}
+                </p>
+                <div className="flex flex-wrap justify-center gap-4 py-4 max-h-[35vh] overflow-y-auto">
+                  {AVATARS.map((av) => {
+                    const isUnlocked = av.unlocked || activeProfile.unlockedAvatarIds.includes(av.id);
+                    return (
+                      <div key={av.id} className="flex flex-col items-center gap-1">
+                        <AvatarBubble
+                          avatar={av}
+                          selected={activeProfile.avatarId === av.id}
+                          locked={!isUnlocked}
+                          onClick={() => {
+                            if (isUnlocked) {
+                              updateProfileAvatar(av.id);
+                            }
+                          }}
+                          size="md"
+                        />
+                        {!isUnlocked && av.levelRequired && (
+                          <span className="text-[10px] font-black text-red-500 bg-red-50 px-1.5 py-0.5 rounded-full uppercase">
+                            LV {av.levelRequired}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            ) : (
+              <div className="flex flex-col sm:flex-row gap-6 py-2 items-center">
+                {/* Live Preview Column */}
+                <div className="flex flex-col items-center gap-3 w-full sm:w-1/3">
+                  <div className="w-28 h-28 rounded-full border-[3px] border-[var(--color-brand)] flex items-center justify-center bg-white shadow-md">
+                    <img
+                      src={`https://api.dicebear.com/9.x/adventurer/svg?seed=custom&skinColor=${mixerSkin}&eyes=${mixerEyes}&eyebrows=${mixerEyebrows}&mouth=${mixerMouth}${
+                        mixerHair === 'none' ? '&hairProbability=0' : `&hair=${mixerHair}&hairColor=${mixerHairColor}`
+                      }${mixerGlasses === 'none' ? '' : `&glasses=${mixerGlasses}&glassesProbability=100`}`}
+                      alt="Avatar Preview"
+                      className="w-20 h-20 object-contain select-none pointer-events-none"
+                    />
+                  </div>
+                  <span className="text-[10px] font-black text-[var(--color-brand)] tracking-widest">LIVE PREVIEW</span>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    className="w-full mt-2 font-black py-2 text-xs rounded-xl"
+                    onClick={() => {
+                      const hairParam = mixerHair === 'none' ? '&hairProbability=0' : `&hair=${mixerHair}&hairColor=${mixerHairColor}`;
+                      const glassesParam = mixerGlasses === 'none' ? '' : `&glasses=${mixerGlasses}&glassesProbability=100`;
+                      const finalUrl = `https://api.dicebear.com/9.x/adventurer/svg?seed=custom&skinColor=${mixerSkin}&eyes=${mixerEyes}&eyebrows=${mixerEyebrows}&mouth=${mixerMouth}${hairParam}${glassesParam}`;
+                      updateProfileAvatar(finalUrl);
+                      setShowAvatarSelect(false);
+                    }}
+                  >
+                    {lang === 'vi' ? 'Lưu Thiết Kế' : 'Save Custom Mix'}
+                  </Button>
+                </div>
+
+                {/* Controls Column */}
+                <div className="flex-1 w-full text-left space-y-3.5 max-h-[40vh] overflow-y-auto pr-1">
+                  {/* Skin tone */}
+                  <div className="space-y-1">
+                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Skin Tone</span>
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {skinTones.map((tone) => (
+                        <button
+                          key={tone.value}
+                          type="button"
+                          onClick={() => setMixerSkin(tone.value)}
+                          className={`w-full py-1 text-center font-bold text-[9px] rounded-lg border-2 transition-all cursor-pointer ${
+                            mixerSkin === tone.value
+                              ? 'border-[var(--color-brand)] bg-[var(--color-highlight-bg)]/25 text-[var(--color-brand)] font-black'
+                              : 'border-slate-200 text-slate-650 hover:bg-slate-50'
+                          }`}
+                        >
+                          {tone.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Eyes style */}
+                  <div className="flex flex-col gap-0.5">
+                    <label htmlFor="eyes-select" className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Eyes Expression</label>
+                    <select
+                      id="eyes-select"
+                      value={mixerEyes}
+                      onChange={(e) => setMixerEyes(e.target.value)}
+                      className="w-full p-2 border-2 border-slate-200 rounded-xl font-bold text-xs focus:outline-none focus:border-[var(--color-brand)] bg-slate-50"
+                    >
+                      {eyeStyles.map((eye) => (
+                        <option key={eye.value} value={eye.value}>{eye.label}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Eyebrows style */}
+                  <div className="flex flex-col gap-0.5">
+                    <label htmlFor="eyebrows-select" className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Eyebrows</label>
+                    <select
+                      id="eyebrows-select"
+                      value={mixerEyebrows}
+                      onChange={(e) => setMixerEyebrows(e.target.value)}
+                      className="w-full p-2 border-2 border-slate-200 rounded-xl font-bold text-xs focus:outline-none focus:border-[var(--color-brand)] bg-slate-50"
+                    >
+                      {eyebrowStyles.map((eb) => (
+                        <option key={eb.value} value={eb.value}>{eb.label}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Mouth style */}
+                  <div className="flex flex-col gap-0.5">
+                    <label htmlFor="mouth-select" className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Mouth / Smile</label>
+                    <select
+                      id="mouth-select"
+                      value={mixerMouth}
+                      onChange={(e) => setMixerMouth(e.target.value)}
+                      className="w-full p-2 border-2 border-slate-200 rounded-xl font-bold text-xs focus:outline-none focus:border-[var(--color-brand)] bg-slate-50"
+                    >
+                      {mouthStyles.map((m) => (
+                        <option key={m.value} value={m.value}>{m.label}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Hair style */}
+                  <div className="flex flex-col gap-0.5">
+                    <label htmlFor="hair-select" className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Hair Style</label>
+                    <select
+                      id="hair-select"
+                      value={mixerHair}
+                      onChange={(e) => setMixerHair(e.target.value)}
+                      className="w-full p-2 border-2 border-slate-200 rounded-xl font-bold text-xs focus:outline-none focus:border-[var(--color-brand)] bg-slate-50"
+                    >
+                      {hairStyles.map((hair) => (
+                        <option key={hair.value} value={hair.value}>{hair.label}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Hair color */}
+                  {mixerHair !== 'none' && (
+                    <div className="space-y-1">
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Hair Color</span>
+                      <div className="grid grid-cols-3 gap-1">
+                        {hairColors.map((color) => (
+                          <button
+                            key={color.value}
+                            type="button"
+                            onClick={() => setMixerHairColor(color.value)}
+                            className={`w-full py-1 text-center font-bold text-[9px] rounded-lg border-2 transition-all cursor-pointer ${
+                              mixerHairColor === color.value
+                                ? 'border-[var(--color-brand)] bg-[var(--color-highlight-bg)]/25 text-[var(--color-brand)] font-black'
+                                : 'border-slate-200 text-slate-650 hover:bg-slate-50'
+                            }`}
+                          >
+                            {color.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Glasses */}
+                  <div className="flex flex-col gap-0.5">
+                    <label htmlFor="glasses-select" className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Glasses / Specs</label>
+                    <select
+                      id="glasses-select"
+                      value={mixerGlasses}
+                      onChange={(e) => setMixerGlasses(e.target.value)}
+                      className="w-full p-2 border-2 border-slate-200 rounded-xl font-bold text-xs focus:outline-none focus:border-[var(--color-brand)] bg-slate-50"
+                    >
+                      {glassesStyles.map((gl) => (
+                        <option key={gl.value} value={gl.value}>{gl.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <p className="text-[10px] font-bold text-slate-400">
+              {lang === 'vi' 
+                ? 'Hình đại diện: Adventurer Neutral bởi Lisa Wischofsky, CC BY 4.0 qua DiceBear.' 
+                : 'Avatars: Adventurer Neutral by Lisa Wischofsky, CC BY 4.0 via DiceBear.'}
+            </p>
+            <Button className="w-full" onClick={() => setShowAvatarSelect(false)}>
+              {lang === 'vi' ? 'Đóng' : 'Close'}
+            </Button>
           </Card>
         </div>
       )}

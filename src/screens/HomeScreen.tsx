@@ -5,12 +5,13 @@ import { t } from '../content/locales';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { AvatarBubble } from '../components/AvatarBubble';
-import { AVATARS } from '../content/avatars';
+import { resolveAvatar } from '../content/avatars';
+import { Logo } from '../components/Logo';
 import type { AppTheme } from '../types';
 
 export const HomeScreen: React.FC = () => {
   const { setScreen } = useGameStore();
-  const { getActiveProfile, profiles, updateSoundSettings } = useProfileStore();
+  const { getActiveProfile, profiles, updateSoundSettings, analyticsConsent, setAnalyticsConsent } = useProfileStore();
   
   const activeProfile = getActiveProfile();
   
@@ -38,6 +39,8 @@ export const HomeScreen: React.FC = () => {
     muted: false,
     bgmEnabled: true,
     bgmTheme: 'nintendo' as const,
+    textEffectsEnabled: true,
+    selectedEffect: 'sparkle' as const,
   };
 
   const handleToggleMusic = () => {
@@ -50,6 +53,14 @@ export const HomeScreen: React.FC = () => {
 
   const handleBgmThemeChange = (nextTheme: 'lofi' | 'nintendo' | 'sunny' | 'cozy') => {
     updateSoundSettings({ bgmTheme: nextTheme });
+  };
+
+  const handleToggleTextEffects = () => {
+    updateSoundSettings({ textEffectsEnabled: !soundSettings.textEffectsEnabled });
+  };
+
+  const handleEffectTypeChange = (nextEffect: 'ash' | 'sparkle' | 'fragment') => {
+    updateSoundSettings({ selectedEffect: nextEffect });
   };
 
 
@@ -108,7 +119,7 @@ export const HomeScreen: React.FC = () => {
     setShowStorageAck(false);
   };
 
-  const activeAvatar = activeProfile ? AVATARS.find(a => a.id === activeProfile.avatarId) : null;
+  const activeAvatar = activeProfile ? resolveAvatar(activeProfile.avatarId) : null;
 
   return (
     <div className="flex flex-col items-center justify-between min-h-[calc(100vh-80px)] max-w-4xl mx-auto px-6 py-8">
@@ -213,6 +224,49 @@ export const HomeScreen: React.FC = () => {
                       {!soundSettings.muted ? 'ON' : 'OFF'}
                     </button>
                   </div>
+
+                  <div className="flex items-center justify-between border-t border-slate-100 pt-2.5">
+                    <span className="text-xs font-black text-slate-800 uppercase tracking-wider">
+                      {lang === 'vi' ? '✨ Hoạt ảnh' : '✨ Animations'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleToggleTextEffects}
+                      className={`px-3 py-1 rounded-full text-[10px] font-black transition-all cursor-pointer ${
+                        soundSettings.textEffectsEnabled ? 'bg-[var(--color-brand)] text-white' : 'bg-slate-200 text-slate-600'
+                      }`}
+                    >
+                      {soundSettings.textEffectsEnabled ? 'ON' : 'OFF'}
+                    </button>
+                  </div>
+
+                  {soundSettings.textEffectsEnabled && (
+                    <div className="space-y-1.5 border-t border-slate-100 pt-2.5">
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                        {lang === 'vi' ? 'Kiểu hoạt ảnh' : 'Animation Style'}
+                      </span>
+                      <div className="grid grid-cols-3 gap-1">
+                        {([
+                          { id: 'sparkle', label: 'Sparkle' },
+                          { id: 'ash', label: 'Ash' },
+                          { id: 'fragment', label: 'Frag' },
+                        ] as const).map((eff) => (
+                          <button
+                            key={eff.id}
+                            type="button"
+                            onClick={() => handleEffectTypeChange(eff.id)}
+                            className={`py-1 rounded-lg border text-[9px] font-black transition-all text-center cursor-pointer ${
+                              soundSettings.selectedEffect === eff.id
+                                ? 'bg-slate-800 text-white border-slate-800 shadow-sm'
+                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                            }`}
+                          >
+                            {eff.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -245,12 +299,7 @@ export const HomeScreen: React.FC = () => {
 
       {/* Main Branding Section */}
       <div className="flex flex-col items-center text-center my-6">
-        <h1 className="text-6xl font-black text-[var(--color-brand)] tracking-wider mb-2 drop-shadow-[0_4px_10px_rgba(255,107,74,0.25)]">
-          Type Quest
-        </h1>
-        <p className="text-xl font-bold text-slate-500">
-          {t('tagline', lang)}
-        </p>
+        <Logo size="xl" />
       </div>
 
       {/* Vector Hero Art */}
@@ -354,6 +403,43 @@ export const HomeScreen: React.FC = () => {
                 <p>📂 <strong>Where it is stored:</strong> only in this browser, on this device (local storage). It is never uploaded, never shared, and never used for advertising.</p>
                 <p>🚫 <strong>What we DO NOT do:</strong> no accounts, no sign-in, no email, no birthdate, no location, no photos, no third-party tracking, no ads, no chat, no external links.</p>
               </div>
+
+              {/* Anonymous Analytics Opt-In Toggle */}
+              <div className="bg-indigo-50/50 p-4 rounded-[16px] border border-indigo-100 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-black text-indigo-900">
+                    {lang === 'vi' ? '📊 Giúp cải thiện TypeQuest?' : '📊 Help improve TypeQuest?'}
+                  </span>
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      className="sr-only peer"
+                      checked={analyticsConsent === 'granted'}
+                      onChange={(e) => setAnalyticsConsent(e.target.checked ? 'granted' : 'denied')}
+                    />
+                    <div className="w-11 h-6 bg-slate-350 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:width-5 after:w-5 after:transition-all peer-checked:bg-indigo-650"></div>
+                  </label>
+                </div>
+                <p className="text-xs font-bold text-indigo-700/80 leading-relaxed">
+                  {lang === 'vi' 
+                    ? 'Với sự cho phép của bạn, chúng tôi sẽ thu thập số liệu thống kê ẩn danh, không định danh để trò chơi trở nên tốt hơn. Không lưu tên, không theo dõi cá nhân, không quảng cáo.' 
+                    : 'With your permission, we collect anonymous, non-identifying gameplay stats to make the game better. No names, no tracking, no ads — ever.'}
+                </p>
+              </div>
+
+              {/* Licenses & Attributions */}
+              <div className="bg-slate-50 p-4 rounded-[16px] space-y-2 border border-slate-100 text-xs">
+                <p className="font-black text-slate-800 uppercase tracking-wider">
+                  ⚖️ {lang === 'vi' ? 'Giấy phép & Bản quyền' : 'Licenses & Attributions'}
+                </p>
+                <p>
+                  <strong>Avatars:</strong> The avatar style <a href="https://www.dicebear.com/styles/adventurer-neutral/" target="_blank" rel="noopener noreferrer" className="text-indigo-650 underline">Adventurer Neutral</a> is a remix of "Adventurer Neutral" by <a href="https://www.instagram.com/lischi_art/" target="_blank" rel="noopener noreferrer" className="text-indigo-650 underline">Lisa Wischofsky</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="text-indigo-650 underline">CC BY 4.0</a>.
+                </p>
+                <p>
+                  <strong>Music:</strong> Background music tracks provided by local assets under standard audio loop usage permissions.
+                </p>
+              </div>
+
               <p>🔧 <strong>Your controls:</strong> you can clear all saved progress anytime via Profile → "Clear My Data."</p>
             </div>
             <Button className="w-full" onClick={() => setShowGrownupsInfo(false)}>Close Panel</Button>

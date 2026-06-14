@@ -187,7 +187,7 @@ export const AchievementsScreen: React.FC = () => {
           </h4>
           <div className="flex flex-wrap gap-4">
             {AVATARS.map((av) => {
-              const isUnlocked = activeProfile.unlockedAvatarIds.includes(av.id);
+              const isUnlocked = av.unlocked || activeProfile.unlockedAvatarIds.includes(av.id);
               return (
                 <div key={av.id} className="flex flex-col items-center gap-1.5">
                   <AvatarBubble avatar={av} size="md" locked={!isUnlocked} />

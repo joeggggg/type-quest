@@ -1,97 +1,111 @@
-# TypeQuest — Kids Typing Adventure 🚀
+# FOR IMMEDIATE RELEASE
 
-> Repo: `typer-racing` · Status: **Completed (Features Implemented & Verified)** · Owner: Joe · Last updated: 13-Jun-2026
-
-A story-driven, gamified typing-learning web app for kids aged **6–12**. The player is a young hero who completes missions by typing correctly — rescuing space pets, repairing rockets, crossing jungle bridges, calming baby dragons. Every screen feels like part of a game world, not a school worksheet.
-
----
-
-## 🌟 Core Features Implemented
-
-### 1. Retro Typing Gameplay Interface
-- **Parallax Side-Scrolling Backgrounds**: Dynamic horizontal scrolling backgrounds utilizing inline SVGs that scale and repeat. Features custom themes matching the 5 worlds (Space, Jungle, Ocean, Castle, Dino).
-- **Legibility-Protected Text Container**: Frosted glassmorphic prompt overlay (`bg-white/90 backdrop-blur-md`) ensuring typing prompts are perfectly legible against active parallax layers.
-- **Interactive QWERTY Keyboard Minimap**: A miniature virtual keyboard displayed in the bottom-right corner. The key for the next required character pulses and scales up. Supports numbers, punctuation, spacebar, and normalizes accented Vietnamese vowels (e.g., `ế` → `E`, `Đ` → `D`).
-- **XP-Style Timer Progress Bar**: Horizontal HUD bar that shrinks leftward. Centered text displays remaining seconds, changing color dynamically from Green (>50%) to Yellow (25% - 50%) to a pulsing warning Red (<25%).
-
-### 2. Multi-Profile & Customization Settings
-- **Playful Color Themes**: Switch between 5 bright, playground-themed color palettes (Peach, Meadow, Bubblegum, Mint, and Lavender) with root CSS variables that update the entire UI instantly.
-- **Custom Keyboard Emoji Avatars**: Select from 20 avatars (including 14 custom emoji icons like 👺, 🤖, 👿, 👽, 🐶, 🐵, 🐭, 🐸, 🦓, 🐲) linked to profile levels (e.g., locking avatars until Level 2, 3, 4, or 5).
-
-### 3. Kids Reward & Celebration Mechanics
-- **Flying Streak Emojis**: Staggered clusters of funny animated emojis (e.g., 😱, 🙀, 🤪, 🥳, 🚀, 🦄, 🦖, 💥) float and spin up from the bottom of the screen when a child hits typing streak milestones (every 10 correct keypresses).
-- **Sound Settings & BGM Themes**: Playful dropdown panel on the Home Screen to toggle sound effects (SFX) and background music (BGM). Includes 4 local loopable tracks:
-  - 👾 **Retro**: `/assets/Cartridge_Afternoon.mp3`
-  - 🎧 **Lofi**: `/assets/Seven_Minutes_Past_Sunset.mp3`
-  - ☀️ **Sunny**: `/assets/Sunny_Side_Quest.mp3`
-  - 🏡 **Cozy**: `/assets/Nắng_Nghiêng_Trên_Phím.mp3`
-- **Autoplay Security Resolution**: Binds a one-time global user interaction handler to unlock the audio context as soon as the child first clicks or types.
-
-### 4. Practice Heatmap Dashboard
-- **16-Week Contribution Heatmap**: Visual grid representing daily typing activity logs. Intensities light up using variations of the selected theme's brand color. Detailed session statistics (total practice days, total minutes, daily average) are shown in cards below.
+# TypeQuest: The Next-Gen Gamified Typing Odyssey for Kids 🚀
+*Bridging the gap between educational gaming and modern visual design, TypeQuest turns typing drills into an immersive, story-driven 3D exploration adventure.*
 
 ---
 
-## 📚 Document Index
+**HO CHI MINH CITY, HCMC** — TypeQuest announces its complete web application feature suite, redesigning traditional typing lessons into a premium, gamified adventure. Built specifically for children aged **6–12**, TypeQuest transports young learners into a lively multi-biome universe where every correct keystroke rescues lost space pets, bridges raging jungle rivers, and hacks central AI cores. 
 
-| # | Document | Purpose | Audience |
-|---|----------|---------|----------|
-| 00 | [Product Requirement Prompt](docs/00-product-requirement-prompt.md) | The refined, structured build prompt (PRP) derived from the raw brief | Engineer / AI agent |
-| 01 | [Product Requirements (PRD)](docs/01-prd.md) | Why we're building it, scope, personas, functional + non-functional requirements, screen specs | Product + Eng |
-| 02 | [Technical Specs](docs/02-specs.md) | Data model (TS types), game-loop logic, scoring & metric formulas, mock content, design tokens | Engineering |
-| 03 | [Delivery Plan](docs/03-delivery-plan.md) | WBS, epic→story decomposition, Gantt, RAID log — for review before implementation | Delivery |
-| 04 | [System Design](docs/04-system-design.md) | Architecture, layered + component diagrams, FE/BE decision, caching, persistence, integrations, deployment models | Architecture + Eng |
-| 05 | [UI/UX Spec](docs/05-ui-ux-spec.md) | Component library, per-screen layout + states, UX flows, interaction/motion, a11y, responsive, microcopy | Design + FE |
-| 06 | [Data Dictionary](docs/06-data-dictionary.md) | Field-level definitions, enums, validation rules, persistence schema + migration | Eng + QA |
-| 07 | [Test Plan](docs/07-test-plan.md) | Test strategy, scenarios, detailed test cases, a11y tests, traceability | QA + Eng |
-| 08 | [Backlog & WBS](docs/08-backlog-and-wbs.md) | Granular task WBS, full backlog, Given/When/Then ACs, implementation-splitting | Delivery + Eng |
-| 09 | [Legal, Compliance & Privacy](docs/09-legal-compliance-privacy.md) | Children's-privacy regulatory map, data classification consent model | Product + Legal + Eng |
+No more sterile school sheets — TypeQuest is educational gamification rebuilt from the ground up for the next generation of digital creators.
 
 ---
 
-## 🧱 Tech Stack
-
-| Layer | Choice | Rationale |
-|-------|--------|-----------|
-| Language | **TypeScript** (strict) | Strict type safety; no explicit `any` |
-| Framework | **React 18 + Vite** | Lightweight reactive client bundle |
-| Styling | **Tailwind CSS** + design tokens | Responsive utility layout styling |
-| Icons | **lucide-react** | SVG icon set |
-| State | **Zustand** | Global client stores (profiles, gameplay) |
-| Persistence | **localStorage** | Local JSON profile mapping persistence |
-| Test | **Vitest** | Fast component + logic test runner |
+```
+  _______                   ____                  _   
+ |__   __|                 / __ \                | |  
+    | |_   _ _ __   ___   | |  | |_   _  ___  ___| |_ 
+    | | | | | '_ \ / _ \  | |  | | | | |/ _ \/ __| __|
+    | | |_| | |_) |  __/  | |__| | |_| |  __/\__ \ |_ 
+    |_|\__, | .__/ \___|   \___\_\\__,_|\___||___/\__|
+        __/ | |                                       
+       |___/|_|                                       
+```
 
 ---
 
-## 📁 Source Directory Layout
+## 🌟 The Feature Showcase
+
+### 1. Immersive 3D Exploration World Map (New!)
+Steer your custom adventurer vehicle across a 3D WebGL continent, connecting 6 thematic biomes. Drive off-road through sandy coasts, volcanic ash mounds, dense forests, and neon sci-fi plazas.
+* **Flexible Driving Mechanics**: Roam freely across the open-world map without grid constraints. Ocean waters, craters, and boiling lava fields form natural borders.
+* **Procedural 3D Scenery**: Experience dense low-poly pine forests, cozy medieval towns, scrapers with neon piping, and ancient alien pod domes.
+* **Animated Coastal Waves**: Marvel at moving coastal wave meshes that physically rise and fall, and bubbling volcanic lava pools that change glow temperatures.
+* **Pulsing Target Rings**: Park near unlocked level flags to watch visual checkpoint indicators glow and pulse, indicating high-tolerance interaction fields (1.5 cells) for easy play.
+
+### 2. Live Time-of-Day & Weather Cycles (New!)
+Experience a living atmosphere with 16 dynamic combinations of weather (Sunny, Rainy, Snowy, Windy) and times of day (Sunrise, Sunset, Daytime, Nighttime).
+* **Atmospheric Light & Fog Lerping**: Smoothly transitions fog densities, ambient lighting, and sun positions to change map moods organically.
+* **Nighttime Headlights**: The player car automatically turns on dual bright spotlights at night, during sunset, and in dark rainy storms.
+* **Pre-allocated Particle Pools**: Watch snowflakes drift and sway, rain streaks pour down, and wind dust lines fly past without any performance degradation.
+
+### 3. Dynamic Adventurer Avatar Mixer
+Children can express their unique identities in the **Hero Dashboard** using our direct integration with the DiceBear Adventurer API.
+* **Custom Mix Creator**: Mix and match skin tones, hair styles, hair colors, glasses, mouth smiles, and eye expressions.
+* **Live Preview**: See your character update instantly inside a premium round bubble before saving the configuration to your profile.
+* **20 Standard Avatars**: Progression-locked emoji cards reward children as they rank up their hero level.
+
+### 4. Retro Parallax Typing HUD
+Step into an intense, arcade-style typing dashboard built for maximum focus and accessibility.
+* **Frosted Legibility Overlay**: Parallax scrolling scenery slides smoothly behind a legibility-protected text container, ensuring the text remains highly readable.
+* **Keyboard Minimap**: A glowing virtual QWERTY keyboard in the bottom-right highlights and scales the next key to press, normalizing Vietnamese diacritics.
+* **HUD Progress Bar**: The timer counts down dynamically, transitioning colors from healthy green, warning yellow, to pulsing alarm red.
+
+### 5. Streaks, Audio Selector, and Heatmaps
+* **Flying Emoji Celebrations**: Fun emojis (😱, 🙀, 🤪, 🥳, 🚀, 🦄) float up dynamically when achieving typing streaks.
+* **Integrated BGM Panel**: Select loopable local BGM tracks, including cozy Vietnamese acoustic themes and retro synth loops.
+* **16-Week Heatmap Dashboard**: Track daily typing activity logs with a visual grid matching active custom themes (Peach, Meadow, Bubblegum, Mint, Lavender).
+
+---
+
+## 🧱 The Technical Architecture
+
+TypeQuest is engineered for lightning-fast loading times and zero frame drops on school chromebooks:
+
+| Layer | Technology | Rationale |
+|---|---|---|
+| **Core Framework** | React 19 + TypeScript | Direct type-safety and declarative screen layouts |
+| **Graphics Engine** | Three.js (WebGL) | Hardware-accelerated 3D world map rendering |
+| **UI Design System** | Tailwind CSS v4.0 | Modern utility layout, smooth transitions & glassmorphism |
+| **State Management** | Zustand 5.0 | High-performance reactive local profile and game loops |
+| **Persistence** | Web localStorage | Instant client-side save state, profile switching, and history |
+| **Analytics Engine** | Google Analytics v4 | Consent-aware event tracking for educational research |
+
+---
+
+## 📁 Repository Layout
 
 ```
 src/
-├── App.tsx             # App routing, boot hooks, global handlers
-├── components/         # Reusable UI & overlays (AvatarBubble, Card, PracticeHeatmap, KeyboardMinimap...)
-├── content/            # Localized prompt packs, world templates, achievements
-├── engine/             # Logic: scoring, metrics calculations, key validation
-├── screens/            # Home, Profile, World Map, Gameplay, Results, History, Achievements
-├── store/              # Zustand stores (gameStore, profileStore)
-├── styles/             # globals.css, theme configuration
-├── types/              # TS interface structures
-└── utils/              # audio.ts manager, keyboard.ts normalizer
+├── components/         # Reusable HUD, 3D maps, Heatmaps, and Keyboards
+├── content/            # Localized texts (EN/VI), world levels, and prompt packs
+├── engine/             # Score calculators, word checkers, and progress logic
+├── screens/            # Home, Profile, World Map, Gameplay, Results, History
+├── store/              # State stores (gameplay progression, user profiles)
+├── styles/             # Tailwind imports & CSS theme configuration
+└── utils/              # Diacritic normalizers, audio unlock loops, analytics
 ```
 
 ---
 
-## ▶️ Run Locally
+## ▶️ Setup and Play Locally
+
+Launch TypeQuest on your machine in under a minute:
 
 ```powershell
-# Install dependencies
+# 1. Install dependencies
 npm install
 
-# Run the local Vite dev server
+# 2. Start the Vite local development server
 npm run dev
 
-# Run unit test suites
-npm run test
+# 3. Run the Vitest unit test suites
+powershell -ExecutionPolicy Bypass -Command "npm run test"
 
-# Compile production assets
+# 4. Compile static build assets
 npm run build
 ```
+
+---
+
+*For media inquiries, school integrations, or educational studies, please consult the product dashboard or visit the repository at `typer-racing`.*

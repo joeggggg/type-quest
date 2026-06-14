@@ -4,14 +4,17 @@ export type AppTheme = 'peach' | 'meadow' | 'bubblegum' | 'mint' | 'lavender';
 
 export type DifficultyTier = 'letters' | 'words' | 'phrases' | 'sentences';
 
-export type WorldId = 'space' | 'jungle' | 'ocean' | 'castle' | 'dino';
+export type WorldId = 'space' | 'jungle' | 'ocean' | 'castle' | 'dino' | 'cyber';
 
 export type MissionTemplate =
   | 'space-rescue'
   | 'jungle-run'
   | 'ocean-quest'
   | 'castle-quest'
-  | 'dino-dash';
+  | 'dino-dash'
+  | 'cyber-city';
+
+export type LevelVariation = 'standard' | 'time-trial' | 'boss' | 'survival';
 
 export type RoundOutcome = 'success' | 'fail';
 
@@ -34,6 +37,8 @@ export interface SoundSettings {
   muted: boolean;
   bgmEnabled: boolean;
   bgmTheme: 'lofi' | 'nintendo' | 'sunny' | 'cozy';
+  textEffectsEnabled: boolean;
+  selectedEffect: 'ash' | 'sparkle' | 'fragment';
 }
 
 
@@ -56,6 +61,8 @@ export interface Level {
   timeLimitSec: number;  // countdown
   targetPrompts: number; // prompts required to complete the objective
   xpReward: number;
+  variation?: LevelVariation;
+  position?: { x: number; y: number };
 }
 
 export interface StoryWorld {

@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useGameStore } from './store/gameStore';
 import { useProfileStore } from './store/profileStore';
+import type { SoundSettings } from './types';
 import { t } from './content/locales';
 import { HomeScreen } from './screens/HomeScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
@@ -10,6 +11,7 @@ import { ResultScreen } from './screens/ResultScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { AchievementsScreen } from './screens/AchievementsScreen';
 import { AudioManager } from './utils/audio';
+import { initializeGA, trackEvent } from './utils/analytics';
 
 export const App: React.FC = () => {
   const { screen, setScreen } = useGameStore();
@@ -20,12 +22,14 @@ export const App: React.FC = () => {
 
   // Synchronize sound settings on profile change and handle autoplay unlock
   useEffect(() => {
-    const settings = activeProfile?.soundSettings || {
+    const settings: SoundSettings = activeProfile?.soundSettings || {
       sfxVolume: 1,
       bgmVolume: 1,
       muted: false,
       bgmEnabled: true,
       bgmTheme: 'nintendo' as const,
+      textEffectsEnabled: true,
+      selectedEffect: 'sparkle' as const,
     };
 
     // Attempt to apply/play (will fail silently if not interacted yet)
@@ -52,8 +56,21 @@ export const App: React.FC = () => {
     const storedTheme = localStorage.getItem('type-quest:theme') || 'peach';
     document.documentElement.setAttribute('data-theme', storedTheme);
 
+    // Initialize Google Analytics (will load script if consent has been granted)
+    initializeGA();
+
     return () => AudioManager.stopBGM();
   }, []);
+
+  // Track screen transitions in Google Analytics
+  useEffect(() => {
+    const activeScreen = profiles.length === 0 ? 'profile' : screen;
+    trackEvent('screen_view', {
+      screen_name: activeScreen,
+      page_title: activeScreen.toUpperCase(),
+      page_path: `/${activeScreen}`,
+    });
+  }, [screen, profiles.length]);
 
   const renderActiveScreen = () => {
     // Force hero profile creation first if none exists
