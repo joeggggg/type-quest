@@ -42,20 +42,23 @@ Act / Vietnam PDPD) review is mandatory before storing any child data server-sid
 
 ```mermaid
 flowchart TB
-    subgraph Presentation["Presentation Layer (React)"]
+    subgraph Presentation["Presentation Layer (React + WebGL)"]
         SCR[Screens: Home/Profile/WorldMap/Gameplay/Result/History/Achievements]
-        CMP[UI Components: Button, Card, PromptText, StarRating, TrendChart...]
+        CMP[UI Components: Button, Card, PromptText, StarRating, TrendChart, AvatarBubble...]
+        THREE[Three.js Engine: ThreeWorldMap, text Sprites, particle systems, lighting]
+        CAN2D[2D Canvas Fallback: InteractiveMap]
     end
     subgraph Application["Application Layer"]
         HOOKS[Hooks: useTypingRound, useCountdown, useProfile]
-        STORE[Zustand Stores: gameStore, profileStore, uiStore]
+        STORE[Zustand Stores: gameStore, profileStore]
+        ANA[Analytics Module: google-analytics, gtag consent check]
     end
     subgraph Domain["Domain Layer (pure, no React)"]
         ENG[engine/: scoring · metrics · validation · progression · badges · result]
         TYP[types/: domain models]
     end
     subgraph Content["Content Layer"]
-        MOCK[content/: worlds, missions, prompt bank, avatars, achievements]
+        MOCK[content/: worlds, missions, prompt bank, avatars, achievements, locales]
     end
     subgraph Infra["Infrastructure Layer"]
         PERS[persistence adapter]
@@ -64,6 +67,8 @@ flowchart TB
     end
 
     SCR --> CMP
+    SCR --> THREE
+    SCR --> CAN2D
     SCR --> HOOKS
     HOOKS --> STORE
     STORE --> ENG
@@ -71,6 +76,7 @@ flowchart TB
     MOCK --> STORE
     STORE --> PERS
     PERS --> LS
+    SCR --> ANA
     SW -.caches.-> Presentation
 ```
 
@@ -128,7 +134,9 @@ flowchart LR
 
 ---
 
-## 5. Runtime Data Flow — One Round (Sequence)
+## 5. Runtime Data Flow & Rendering Cycles
+
+### 5.1 Gameplay Loop Sequence
 
 ```mermaid
 sequenceDiagram
@@ -161,6 +169,35 @@ sequenceDiagram
     R->>PS: applyRoundToProfile(profile, session)
     PS->>DB: saveState()
     R-->>UI: navigate → ResultScreen(session)
+```
+
+### 5.2 3D WebGL Map Lifecycle & Driving Inputs
+
+```mermaid
+sequenceDiagram
+    actor Kid
+    participant WM as WorldMapScreen
+    participant T3 as ThreeWorldMap
+    participant SC as THREE.Scene
+    participant PX as Physics Engine
+    participant GA as google-analytics
+
+    WM->>T3: mount (profile, avatar)
+    T3->>SC: init Scene, Camera, Light, and Grid Tiles (grass fallback)
+    T3->>T3: createTextSprite(labels) & add checkpoints
+    loop animation tick (~60fps)
+        T3->>PX: update car position (apply acceleration, friction, borders)
+        T3->>T3: update weather particles (rain/snow) & cycle time-of-day
+        T3->>T3: animate checkpoint tooltips bobbing (sine wave)
+        T3->>SC: render frame
+    end
+    Kid->>T3: WASD / Arrows driving controls
+    PX-->>T3: update car mesh translation & rotation
+    Kid->>T3: Space/Tab parking near checkpoint
+    T3->>WM: onSelectLevel(level)
+    T3->>GA: trackEvent('screen_view', level_briefing)
+    WM->>T3: unmount
+    T3->>SC: dispose geometries, textures, materials, and canvas context
 ```
 
 ---
@@ -218,13 +255,13 @@ hydrating the store. Unknown/corrupt JSON → discard + start fresh (never crash
 
 ## 9. Integrations
 
-| Integration | v1 | Notes |
+| Integration | Implementation | Notes / Compliance |
 |-------------|----|-------|
-| Audio | ❌ (UI-cue animation only) | Phase 2: Web Audio API sound pack, gated by a mute toggle |
-| Analytics | Optional, privacy-safe | If added: **no PII**, local aggregate only or self-hosted (Plausible-style). No 3rd-party child tracking. |
-| Auth / accounts | ❌ | Only if backend (Option B) is adopted |
-| External APIs | ❌ | None — self-contained |
-| PWA / installable | Optional | `manifest.json` + SW for "add to home screen" + offline |
+| **Audio / Sound FX** | Loopable BGM & custom SFX player with HTML5 Audio | Bypass browser autoplay locks via parent gesture. Dynamic volume sliders and mute toggles. Themes: lofi, nintendo, sunny, cozy. |
+| **Google Analytics** | GA4 gtag.js tracking with Measurement Protocol POST API | Strict parent consent check. Only loads third-party tags and stores tracking cookies if `analyticsConsent === 'granted'`. COPPA-compliant. |
+| **Auth / accounts** | ❌ (No backend) | Local profile storage within localStorage schema |
+| **External APIs** | DiceBear Avatar API | Fetch avatar SVG configurations dynamically via secure HTTPS endpoints |
+| **PWA / installable** | Optional | `manifest.json` + Service Worker for "add to home screen" + offline asset caching |
 
 ---
 

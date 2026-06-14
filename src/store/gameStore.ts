@@ -91,6 +91,16 @@ function generateMission(level: Level, lang: Locale): Mission {
       failText = 'Lava reached the nest! Try again to carry the eggs to safety!';
       failTextVi = 'Nham thạch đã tràn qua mất rồi! Bé thử lại để đưa ổ trứng đến nơi an toàn nhé!';
       break;
+    case 'cyber-city':
+      storySetup = 'The central AI core has been infected with a firewall block!';
+      storySetupVi = 'Lõi AI trung tâm đang bị lây nhiễm bởi mã khóa tường lửa!';
+      objective = `Type ${level.targetPrompts} lines of code to override security and reboot the core!`;
+      objectiveVi = `Gõ đúng ${level.targetPrompts} dòng mã để vượt qua bảo mật và khởi động lại lõi!`;
+      successText = 'System override complete! The AI core is clean and active!';
+      successTextVi = 'Ghi đè hệ thống thành công! Lõi AI đã sạch và hoạt động bình thường!';
+      failText = 'Connection lost! Firewall blocked our hacking signal!';
+      failTextVi = 'Mất kết nối rồi! Tường lửa đã chặn tín hiệu bẻ khóa của chúng ta!';
+      break;
   }
 
   // 2. Select prompts from prompt bank

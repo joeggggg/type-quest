@@ -42,6 +42,11 @@ every PRD edge case (§11) has a dedicated test; every AC maps to ≥1 test case
 | TS-13 | Graceful storage failure → in-memory | NFR-Rel1 |
 | TS-14 | Reduced-motion + keyboard nav + a11y | NFR-A1 |
 | TS-15 | Responsive 360→1440px | NFR-RES1 |
+| TS-16 | WebGL 3D Car Exploration and Speed Multipliers | FR-E6 |
+| TS-17 | Ambient Weather Particles and Headlight Spotlights | FR-E7 |
+| TS-18 | Custom DiceBear Avatar Mixer selections | FR-E8 |
+| TS-19 | Audio Autoplay security gestures | FR-E9 |
+| TS-20 | Parental cookie consent gating | FR-E10, FR-E11 |
 
 ---
 
@@ -99,6 +104,13 @@ every PRD edge case (§11) has a dedicated test; every AC maps to ≥1 test case
 | TC-I06 | Level-up celebration | round crosses XP threshold | level-up overlay fires |
 | TC-I07 | Storage blocked | mock localStorage throw | app runs, in-memory fallback, no crash |
 | TC-I08 | History cap | record 201 rounds | oldest trimmed, length=200 |
+| TC-I09 | Car Exploration Speed | steer car in 3D/2D map using W/S/A/D | Acceleration speed sets to 15.0+ and Max Velocity sets to 9.0+ cells/sec (2x increase) |
+| TC-I10 | Dynamic Weather Cycles | render map for 15+ seconds | Cycle loops sunny -> rainy -> snowy -> windy; particle system starts |
+| TC-I11 | Headlights Night Trigger | transition time state to 'night' | Spotlights activate projecting front cones and enabling shadow maps |
+| TC-I12 | Checkpoint Billboards | render 3D checkpoints | Flag titles bob smoothly via sine cycle; text maps auto-dispose on exit |
+| TC-I13 | Avatar Mixer Customizer | select customized features and save | Profile avatar id matches DiceBear seed configuration query parameters |
+| TC-I14 | Autoplay BGM Gesture | boot app first time & select level | Muted state resolved via first gesture click, auto-starting loopable BGM |
+| TC-I15 | Consent cookie gating | toggle parental consent setting | Setting consent to granted mounts GTM/gtag script; denied blocks tags completely |
 
 ---
 

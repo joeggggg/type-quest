@@ -104,6 +104,40 @@ export const UI_STRINGS: Record<string, Record<Locale, string>> = {
   music: { en: 'Background Music', vi: 'Nhạc nền' },
   light: { en: 'Light', vi: 'Sáng' },
   dark: { en: 'Dark', vi: 'Tối' },
+
+  // 3D Map Instructions & HUD
+  mapInstructions: {
+    en: '🚙 Drive around using Arrow keys/WASD. Stop at a checkpoint and press SPACE or TAB to play!',
+    vi: '🚙 Lái xe bằng phím Mũi tên/WASD. Dừng ở checkpoint, nhấn SPACE hoặc TAB để chơi!'
+  },
+  stoppedAt: {
+    en: 'Stopped at: {name}',
+    vi: 'Đang dừng ở: {name}'
+  },
+  pressToPlay: {
+    en: 'Press SPACE or TAB to open Briefing!',
+    vi: 'Nhấn SPACE hoặc TAB để mở tóm tắt!'
+  },
+  lockedGate: {
+    en: 'Locked! Clear previous missions or increase your level to unlock.',
+    vi: 'Đang khóa! Vượt qua các nhiệm vụ trước hoặc tăng cấp độ để mở.'
+  },
+  variationStandard: {
+    en: 'Standard Mission 🏁',
+    vi: 'Nhiệm vụ Tiêu chuẩn 🏁'
+  },
+  variationTimeTrial: {
+    en: 'Time Trial ⏱️',
+    vi: 'Đua Thời Gian ⏱️'
+  },
+  variationBoss: {
+    en: 'BOSS CHALLENGE 👑',
+    vi: 'THỬ THÁCH TRÙM 👑'
+  },
+  variationSurvival: {
+    en: 'Survival Mode 🚨',
+    vi: 'Chế độ Sinh Tồn 🚨'
+  }
 };
 
 export function t(key: string, lang: Locale): string {

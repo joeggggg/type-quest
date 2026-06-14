@@ -45,25 +45,27 @@ persists in the browser.
 
 | In Scope (v1) | Out of Scope (v1) |
 |---|---|
-| 7 screens, 5 story worlds, ≥15 levels | Real backend / accounts / cloud sync |
-| Local multi-profile (localStorage) | Real audio engine (UI-cue animations only; audio = Phase 2) |
-| Typing engine, scoring, metrics, badges, XP/levels | Multiplayer / leaderboards across devices |
-| Trend charts, history table | Custom content authoring by users |
-| WCAG 2.1 AA target, responsive | Native mobile app (responsive web only) |
+| 7 screens, 6 story worlds, 30 playable levels | Real backend / cloud accounts sync |
+| Local multi-profile (localStorage) | Multiplayer / Device-to-device matchmaking |
+| Interactive 3D WebGL World Map & 2D fallback | Custom user-authored prompts injection |
+| Dynamic Weather Cycles & Bobbing Tooltips | Native mobile app container wrappers |
+| DiceBear Custom Avatar Mixer & Pickers | |
+| Custom SFX & Cozy/Lofi loopable BGM engine | |
+| Google Analytics and Privacy Consent | |
 
-**Assumptions:** modern evergreen browser; physical keyboard available (on-screen helper keyboard is a
-nice-to-have). **Constraints:** no backend; all logic client-side; static deploy.
+**Assumptions:** modern evergreen browser with WebGL capability; physical keyboard available. **Constraints:** client-only.
 
 ## 6. System Context
 
 ```mermaid
 flowchart LR
-    Kid([Child Player]) -->|types| UI[TypeQuest React App]
+    Kid([Child Player]) -->|types / drives| UI[TypeQuest React App]
+    UI --> ThreeJS[Three.js 3D WebGL World Map]
     UI --> Engine[Game Engine<br/>scoring · metrics · validation]
     UI --> Store[Zustand Store]
     Store <-->|persist/load| LS[(localStorage<br/>profiles · history)]
     Content[Mock Content<br/>worlds · missions · prompts] --> UI
-    Parent([Parent]) -->|reviews| UI
+    Parent([Parent]) -->|reviews heatmap| UI
 ```
 
 ## 7. Functional Requirements
@@ -80,7 +82,7 @@ Grouped by the brief's four layers. Priority = MoSCoW.
 ### 7.2 Game Layer
 | FR-ID | Requirement | Priority |
 |-------|-------------|----------|
-| FR-G1 | ≥5 story worlds, each with themed levels and a narrative setup | Must |
+| FR-G1 | ≥6 story worlds, each with themed levels and a narrative setup | Must |
 | FR-G2 | Each round: story setup, objective, countdown timer, scoring, instant feedback, success/fail outcome | Must |
 | FR-G3 | Levels have locked/unlocked states and star ratings (1–3) | Must |
 | FR-G4 | Unlockable worlds/chapters gated by XP/level | Should |
@@ -103,6 +105,12 @@ Grouped by the brief's four layers. Priority = MoSCoW.
 | FR-E3 | Encouraging, never-shaming copy throughout | Must |
 | FR-E4 | Friendly empty states (no history yet, no badges yet) | Should |
 | FR-E5 | Avatar/character illustrations, coins, stars, badges, progress bars | Must |
+| FR-E6 | Interactive 3D World Map with flexible driving terrain, forests, and mountain borders | Must |
+| FR-E7 | Dynamic weather and time-of-day cycles with particles and headlight triggers | Must |
+| FR-E8 | Dynamic DiceBear Avatar Creator & Custom Mixer (skin, hair, eyes, eyebrows, mouth, glasses) | Must |
+| FR-E9 | Loopable BGM selection panel with SFX controls and browser autoplay security bypass | Must |
+| FR-E10 | Privacy Consent Banners and Google Analytics v4 event/engagement tracking | Must |
+| FR-E11 | Floating level checkpoint tooltips with bobbing billboarding animations | Must |
 
 ## 8. Non-Functional Requirements
 
