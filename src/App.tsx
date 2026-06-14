@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useGameStore } from './store/gameStore';
 import { useProfileStore } from './store/profileStore';
+import type { SoundSettings } from './types';
 import { t } from './content/locales';
 import { HomeScreen } from './screens/HomeScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
@@ -20,12 +21,14 @@ export const App: React.FC = () => {
 
   // Synchronize sound settings on profile change and handle autoplay unlock
   useEffect(() => {
-    const settings = activeProfile?.soundSettings || {
+    const settings: SoundSettings = activeProfile?.soundSettings || {
       sfxVolume: 1,
       bgmVolume: 1,
       muted: false,
       bgmEnabled: true,
       bgmTheme: 'nintendo' as const,
+      textEffectsEnabled: true,
+      selectedEffect: 'sparkle' as const,
     };
 
     // Attempt to apply/play (will fail silently if not interacted yet)
