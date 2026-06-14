@@ -10,7 +10,7 @@ import type { AppTheme } from '../types';
 
 export const HomeScreen: React.FC = () => {
   const { setScreen } = useGameStore();
-  const { getActiveProfile, profiles, updateSoundSettings } = useProfileStore();
+  const { getActiveProfile, profiles, updateSoundSettings, analyticsConsent, setAnalyticsConsent } = useProfileStore();
   
   const activeProfile = getActiveProfile();
   
@@ -354,6 +354,30 @@ export const HomeScreen: React.FC = () => {
                 <p>📂 <strong>Where it is stored:</strong> only in this browser, on this device (local storage). It is never uploaded, never shared, and never used for advertising.</p>
                 <p>🚫 <strong>What we DO NOT do:</strong> no accounts, no sign-in, no email, no birthdate, no location, no photos, no third-party tracking, no ads, no chat, no external links.</p>
               </div>
+
+              {/* Anonymous Analytics Opt-In Toggle */}
+              <div className="bg-indigo-50/50 p-4 rounded-[16px] border border-indigo-100 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-black text-indigo-900">
+                    {lang === 'vi' ? '📊 Giúp cải thiện TypeQuest?' : '📊 Help improve TypeQuest?'}
+                  </span>
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      className="sr-only peer"
+                      checked={analyticsConsent === 'granted'}
+                      onChange={(e) => setAnalyticsConsent(e.target.checked ? 'granted' : 'denied')}
+                    />
+                    <div className="w-11 h-6 bg-slate-350 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:width-5 after:w-5 after:transition-all peer-checked:bg-indigo-650"></div>
+                  </label>
+                </div>
+                <p className="text-xs font-bold text-indigo-700/80 leading-relaxed">
+                  {lang === 'vi' 
+                    ? 'Với sự cho phép của bạn, chúng tôi sẽ thu thập số liệu thống kê ẩn danh, không định danh để trò chơi trở nên tốt hơn. Không lưu tên, không theo dõi cá nhân, không quảng cáo.' 
+                    : 'With your permission, we collect anonymous, non-identifying gameplay stats to make the game better. No names, no tracking, no ads — ever.'}
+                </p>
+              </div>
+
               <p>🔧 <strong>Your controls:</strong> you can clear all saved progress anytime via Profile → "Clear My Data."</p>
             </div>
             <Button className="w-full" onClick={() => setShowGrownupsInfo(false)}>Close Panel</Button>

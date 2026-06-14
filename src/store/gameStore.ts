@@ -6,6 +6,7 @@ import { validateInput } from '../engine/validation';
 import { buildRoundSession } from '../engine/result';
 import { useProfileStore } from './profileStore';
 import { AudioManager } from '../utils/audio';
+import { trackEvent } from '../utils/analytics';
 
 interface GameState {
   screen: GameScreen;
@@ -144,6 +145,14 @@ export const useGameStore = create<GameState>((set, get) => ({
 
     const validation = validateInput(firstPrompt.text, '', false);
 
+    // Track round start
+    trackEvent('game_round_start', {
+      world_id: level.worldId,
+      level_id: level.id,
+      difficulty_tier: level.tier,
+      time_limit_sec: level.timeLimitSec,
+    });
+
     set({
       screen: 'gameplay',
       activeRound: {
@@ -230,6 +239,19 @@ export const useGameStore = create<GameState>((set, get) => ({
 
       // Save to profile store
       useProfileStore.getState().addRoundSession(completedSession);
+
+      // Track round failure
+      trackEvent('game_round_end', {
+        world_id: completedSession.worldId,
+        level_id: completedSession.levelId,
+        outcome: 'fail',
+        stars: completedSession.stars,
+        wpm: completedSession.metrics.typingPower,
+        accuracy: completedSession.metrics.accuracy,
+        score: completedSession.score.total,
+        best_streak: completedSession.metrics.bestStreak,
+        duration_sec: Math.round((completedSession.endedAt - completedSession.startedAt) / 1000),
+      });
 
       set({
         screen: 'result',
@@ -344,6 +366,28 @@ export const useGameStore = create<GameState>((set, get) => ({
         // Play victory chime and trigger profile save
         AudioManager.playSuccess(soundSettings);
         useProfileStore.getState().addRoundSession(completedSession);
+
+        // Track round success
+        trackEvent('game_round_end', {
+          world_id: completedSession.worldId,
+          level_id: completedSession.levelId,
+          outcome: 'success',
+          stars: completedSession.stars,
+          wpm: completedSession.metrics.typingPower,
+          accuracy: completedSession.metrics.accuracy,
+          score: completedSession.score.total,
+          best_streak: completedSession.metrics.bestStreak,
+          duration_sec: Math.round((completedSession.endedAt - completedSession.startedAt) / 1000),
+        });
+
+        // Also track any newly unlocked badges/achievements
+        if (completedSession.badgesEarned && completedSession.badgesEarned.length > 0) {
+          completedSession.badgesEarned.forEach((badgeId) => {
+            trackEvent('badge_unlock', {
+              badge_id: badgeId,
+            });
+          });
+        }
 
         set({
           screen: 'result',

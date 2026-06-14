@@ -10,6 +10,7 @@ import { ResultScreen } from './screens/ResultScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { AchievementsScreen } from './screens/AchievementsScreen';
 import { AudioManager } from './utils/audio';
+import { initializeGA, trackEvent } from './utils/analytics';
 
 export const App: React.FC = () => {
   const { screen, setScreen } = useGameStore();
@@ -52,8 +53,21 @@ export const App: React.FC = () => {
     const storedTheme = localStorage.getItem('type-quest:theme') || 'peach';
     document.documentElement.setAttribute('data-theme', storedTheme);
 
+    // Initialize Google Analytics (will load script if consent has been granted)
+    initializeGA();
+
     return () => AudioManager.stopBGM();
   }, []);
+
+  // Track screen transitions in Google Analytics
+  useEffect(() => {
+    const activeScreen = profiles.length === 0 ? 'profile' : screen;
+    trackEvent('screen_view', {
+      screen_name: activeScreen,
+      page_title: activeScreen.toUpperCase(),
+      page_path: `/${activeScreen}`,
+    });
+  }, [screen, profiles.length]);
 
   const renderActiveScreen = () => {
     // Force hero profile creation first if none exists
