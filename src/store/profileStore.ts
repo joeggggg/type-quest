@@ -1,63 +1,57 @@
 import { create } from 'zustand';
-import type { UserProfile, RoundSession, Locale, DifficultyTier, SoundSettings } from '../types';
+import {
+  createSafeStorage,
+  generateProfileId,
+  validateProfileInput,
+} from '@app-kit/features/profiles';
+import type { ConsentStatus } from '@app-kit/features/profiles';
+import type {
+  UserProfile,
+  RoundSession,
+  Locale,
+  DifficultyTier,
+  SoundSettings,
+} from '../types';
+import { appKit } from '../config/appKit';
 import { applyRoundToProfile } from '../engine/result';
 import { AVATARS } from '../content/avatars';
 import { AudioManager } from '../utils/audio';
 import { initializeGA, trackEvent } from '../utils/analytics';
 
-
-const LOCAL_STORAGE_KEY = 'type-quest:v1';
-let isStorageAvailable = true;
-
-// Safe localStorage load wrapper with schema validation and fallback (VAL-11)
-function loadPersistedState() {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (!raw) return null;
-
-    const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === 'object' && parsed.schemaVersion === 1) {
-      return {
-        profiles: parsed.profiles || [],
-        activeProfileId: parsed.activeProfileId || null,
-        history: parsed.history || [],
-        analyticsConsent: parsed.analyticsConsent || 'undecided',
-      };
-    }
-  } catch (e) {
-    console.warn('Type Quest: LocalStorage corrupt or unavailable. Starting fresh.', e);
-    isStorageAvailable = false;
-  }
-  return null;
-}
-
-// Safe localStorage save wrapper with in-memory fallback (NFR-Rel1)
-function savePersistedState(state: {
+interface PersistedProfileData extends Record<string, unknown> {
   profiles: UserProfile[];
   activeProfileId: string | null;
   history: RoundSession[];
-  analyticsConsent: 'granted' | 'denied' | 'undecided';
-}) {
-  if (!isStorageAvailable || typeof window === 'undefined') return;
-  try {
-    const data = {
-      schemaVersion: 1,
-      ...state,
-    };
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data));
-  } catch (e) {
-    console.error('Type Quest: Failed to write to LocalStorage. Switching to in-memory.', e);
-    isStorageAvailable = false;
-  }
+  analyticsConsent: ConsentStatus;
 }
+
+const DEFAULT_SOUND_SETTINGS: SoundSettings = {
+  sfxVolume: 1,
+  bgmVolume: 1,
+  muted: false,
+  bgmEnabled: true,
+  bgmTheme: 'nintendo',
+  textEffectsEnabled: true,
+  selectedEffect: 'sparkle',
+};
+
+const storage = createSafeStorage<PersistedProfileData>({
+  key: appKit.storageKey('v1'),
+  schemaVersion: 1,
+  fallback: {
+    profiles: [],
+    activeProfileId: null,
+    history: [],
+    analyticsConsent: 'undecided',
+  },
+});
 
 interface ProfileState {
   profiles: UserProfile[];
   activeProfileId: string | null;
   history: RoundSession[];
-  analyticsConsent: 'granted' | 'denied' | 'undecided';
-  
+  analyticsConsent: ConsentStatus;
+
   // Actions
   createProfile: (
     name: string,
@@ -73,40 +67,43 @@ interface ProfileState {
   updateSoundSettings: (settings: Partial<SoundSettings>) => void;
   setAnalyticsConsent: (consent: 'granted' | 'denied') => void;
   updateProfileAvatar: (avatarId: string) => void;
+  updateProfileLanguage: (lang: Locale) => void;
 }
 
 export const useProfileStore = create<ProfileState>((set, get) => {
-  // Hydrate store on load
-  const persisted = loadPersistedState();
-  const initialProfiles = persisted ? persisted.profiles : [];
-  const initialActiveId = persisted ? persisted.activeProfileId : null;
-  const initialHistory = persisted ? persisted.history : [];
-  const initialAnalyticsConsent = persisted ? persisted.analyticsConsent : 'undecided';
+  const persisted = storage.load();
+
+  const persistCurrent = (override?: Partial<PersistedProfileData>) => {
+    const state = get();
+    storage.save({
+      profiles: override?.profiles ?? state.profiles,
+      activeProfileId:
+        override?.activeProfileId !== undefined ? override.activeProfileId : state.activeProfileId,
+      history: override?.history ?? state.history,
+      analyticsConsent: override?.analyticsConsent ?? state.analyticsConsent,
+    });
+  };
 
   return {
-    profiles: initialProfiles,
-    activeProfileId: initialActiveId,
-    history: initialHistory,
-    analyticsConsent: initialAnalyticsConsent,
+    profiles: persisted.profiles,
+    activeProfileId: persisted.activeProfileId,
+    history: persisted.history,
+    analyticsConsent: persisted.analyticsConsent,
 
     createProfile: (name, avatarId, lang, difficulty) => {
-      const trimmedName = name.trim();
-      
-      // Validation rules (VAL-01, VAL-02)
-      if (!trimmedName) {
-        return { success: false, error: 'nameRequired' };
-      }
-      if (trimmedName.length > 16) {
-        return { success: false, error: 'nameTooLong' };
-      }
-      
       const currentProfiles = get().profiles;
-      if (currentProfiles.length >= 5) {
-        return { success: false, error: 'maxProfiles' };
+      const validation = validateProfileInput(name, currentProfiles.length, {
+        maxNameLength: 16,
+        maxProfiles: 5,
+      });
+
+      if (!validation.valid) {
+        return { success: false, error: validation.error };
       }
 
+      const trimmedName = name.trim();
       const newProfile: UserProfile = {
-        id: `prof_${crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substr(2, 9)}`,
+        id: generateProfileId('prof'),
         name: trimmedName,
         avatarId,
         level: 1,
@@ -114,41 +111,27 @@ export const useProfileStore = create<ProfileState>((set, get) => {
         totalScore: 0,
         preferredLanguage: lang,
         preferredDifficulty: difficulty,
-        unlockedWorldIds: ['space'], // Space starts unlocked
-        unlockedAvatarIds: AVATARS.filter(a => a.unlocked).map(a => a.id),
+        unlockedWorldIds: ['space'],
+        unlockedAvatarIds: AVATARS.filter((a) => a.unlocked).map((a) => a.id),
         earnedBadgeIds: [],
         bestScores: {},
         starsByLevel: {},
         createdAt: new Date().toISOString(),
-        soundSettings: {
-          sfxVolume: 1,
-          bgmVolume: 1,
-          muted: false,
-          bgmEnabled: true,
-          bgmTheme: 'nintendo',
-          textEffectsEnabled: true,
-          selectedEffect: 'sparkle',
-        },
+        soundSettings: { ...DEFAULT_SOUND_SETTINGS },
       };
 
       const updatedProfiles = [...currentProfiles, newProfile];
-      
+
       set({
         profiles: updatedProfiles,
         activeProfileId: newProfile.id,
       });
-
-      savePersistedState({
-        profiles: updatedProfiles,
-        activeProfileId: newProfile.id,
-        history: get().history,
-        analyticsConsent: get().analyticsConsent,
-      });
+      persistCurrent({ profiles: updatedProfiles, activeProfileId: newProfile.id });
 
       trackEvent('profile_create', {
         avatar_id: avatarId,
-        difficulty: difficulty,
-        lang: lang,
+        difficulty,
+        lang,
         name_length: trimmedName.length,
       });
 
@@ -157,12 +140,7 @@ export const useProfileStore = create<ProfileState>((set, get) => {
 
     selectProfile: (id) => {
       set({ activeProfileId: id });
-      savePersistedState({
-        profiles: get().profiles,
-        activeProfileId: id,
-        history: get().history,
-        analyticsConsent: get().analyticsConsent,
-      });
+      persistCurrent({ activeProfileId: id });
 
       const selected = get().profiles.find((p) => p.id === id);
       if (selected) {
@@ -176,7 +154,8 @@ export const useProfileStore = create<ProfileState>((set, get) => {
 
     deleteProfile: (id) => {
       const updatedProfiles = get().profiles.filter((p) => p.id !== id);
-      const activeId = get().activeProfileId === id ? (updatedProfiles[0]?.id || null) : get().activeProfileId;
+      const activeId =
+        get().activeProfileId === id ? updatedProfiles[0]?.id || null : get().activeProfileId;
       const updatedHistory = get().history.filter((h) => h.profileId !== id);
 
       set({
@@ -184,12 +163,10 @@ export const useProfileStore = create<ProfileState>((set, get) => {
         activeProfileId: activeId,
         history: updatedHistory,
       });
-
-      savePersistedState({
+      persistCurrent({
         profiles: updatedProfiles,
         activeProfileId: activeId,
         history: updatedHistory,
-        analyticsConsent: get().analyticsConsent,
       });
 
       trackEvent('profile_delete', {
@@ -198,29 +175,16 @@ export const useProfileStore = create<ProfileState>((set, get) => {
     },
 
     addRoundSession: (session) => {
-      // 1. Cap history size to 200 items (VAL-12)
-      const currentHistory = get().history;
-      const updatedHistory = [...currentHistory, session].slice(-200);
-
-      // 2. Apply round results to the active profile
-      const updatedProfiles = get().profiles.map((profile) => {
-        if (profile.id === session.profileId) {
-          return applyRoundToProfile(profile, session);
-        }
-        return profile;
-      });
+      const updatedHistory = [...get().history, session].slice(-200);
+      const updatedProfiles = get().profiles.map((profile) =>
+        profile.id === session.profileId ? applyRoundToProfile(profile, session) : profile
+      );
 
       set({
         profiles: updatedProfiles,
         history: updatedHistory,
       });
-
-      savePersistedState({
-        profiles: updatedProfiles,
-        activeProfileId: get().activeProfileId,
-        history: updatedHistory,
-        analyticsConsent: get().analyticsConsent,
-      });
+      persistCurrent({ profiles: updatedProfiles, history: updatedHistory });
     },
 
     clearAllData: () => {
@@ -231,13 +195,7 @@ export const useProfileStore = create<ProfileState>((set, get) => {
         history: [],
         analyticsConsent: 'undecided',
       });
-      if (typeof window !== 'undefined' && isStorageAvailable) {
-        try {
-          localStorage.removeItem(LOCAL_STORAGE_KEY);
-        } catch (e) {
-          console.error('Failed to clear LocalStorage', e);
-        }
-      }
+      storage.clear();
     },
 
     getActiveProfile: () => {
@@ -252,38 +210,19 @@ export const useProfileStore = create<ProfileState>((set, get) => {
 
       const updatedProfiles = get().profiles.map((profile) => {
         if (profile.id === activeId) {
-          const currentSettings = profile.soundSettings || {
-            sfxVolume: 1,
-            bgmVolume: 1,
-            muted: false,
-            bgmEnabled: true,
-            bgmTheme: 'nintendo',
-            textEffectsEnabled: true,
-            selectedEffect: 'sparkle',
-          };
+          const currentSettings = profile.soundSettings || DEFAULT_SOUND_SETTINGS;
           const newSettings = { ...currentSettings, ...settings };
-          
-          // Apply new BGM settings to AudioManager
           AudioManager.applySoundSettings(newSettings);
-
-          return {
-            ...profile,
-            soundSettings: newSettings,
-          };
+          return { ...profile, soundSettings: newSettings };
         }
         return profile;
       });
 
       set({ profiles: updatedProfiles });
-      savePersistedState({
-        profiles: updatedProfiles,
-        activeProfileId: activeId,
-        history: get().history,
-        analyticsConsent: get().analyticsConsent,
-      });
+      persistCurrent({ profiles: updatedProfiles });
 
-      const active = updatedProfiles.find(p => p.id === activeId);
-      if (active && active.soundSettings) {
+      const active = updatedProfiles.find((p) => p.id === activeId);
+      if (active?.soundSettings) {
         trackEvent('sound_settings_changed', {
           bgm_enabled: active.soundSettings.bgmEnabled,
           bgm_theme: active.soundSettings.bgmTheme,
@@ -294,17 +233,12 @@ export const useProfileStore = create<ProfileState>((set, get) => {
 
     setAnalyticsConsent: (consent) => {
       set({ analyticsConsent: consent });
+      persistCurrent({ analyticsConsent: consent });
       if (consent === 'granted') {
         initializeGA();
       }
       trackEvent('analytics_consent_updated', {
         status: consent,
-      });
-      savePersistedState({
-        profiles: get().profiles,
-        activeProfileId: get().activeProfileId,
-        history: get().history,
-        analyticsConsent: consent,
       });
     },
 
@@ -312,27 +246,28 @@ export const useProfileStore = create<ProfileState>((set, get) => {
       const activeId = get().activeProfileId;
       if (!activeId) return;
 
-      const updatedProfiles = get().profiles.map((profile) => {
-        if (profile.id === activeId) {
-          return {
-            ...profile,
-            avatarId,
-          };
-        }
-        return profile;
-      });
+      const updatedProfiles = get().profiles.map((profile) =>
+        profile.id === activeId ? { ...profile, avatarId } : profile
+      );
 
       set({ profiles: updatedProfiles });
-      savePersistedState({
-        profiles: updatedProfiles,
-        activeProfileId: activeId,
-        history: get().history,
-        analyticsConsent: get().analyticsConsent,
-      });
+      persistCurrent({ profiles: updatedProfiles });
 
       trackEvent('profile_avatar_updated', {
         avatar_id: avatarId,
       });
+    },
+
+    updateProfileLanguage: (lang: Locale) => {
+      const activeId = get().activeProfileId;
+      if (!activeId) return;
+
+      const updatedProfiles = get().profiles.map((profile) =>
+        profile.id === activeId ? { ...profile, preferredLanguage: lang } : profile
+      );
+
+      set({ profiles: updatedProfiles });
+      persistCurrent({ profiles: updatedProfiles });
     },
   };
 });

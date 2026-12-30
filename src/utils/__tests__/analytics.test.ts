@@ -71,6 +71,7 @@ describe('Google Analytics Utility Wrapper', () => {
   afterEach(() => {
     // Restore originals
     globalThis.fetch = originalFetch;
+    vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
 
@@ -114,6 +115,7 @@ describe('Google Analytics Utility Wrapper', () => {
   });
 
   it('should track events via window.gtag and POST request when consent is granted', () => {
+    vi.stubEnv('VITE_GA_API_KEY', 'test-api-secret');
     mockLocalStorage.setItem('type-quest:v1', JSON.stringify({ schemaVersion: 1, analyticsConsent: 'granted' }));
     
     // Setup mocked window.gtag

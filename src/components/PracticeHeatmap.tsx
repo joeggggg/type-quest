@@ -123,7 +123,7 @@ export const PracticeHeatmap: React.FC<PracticeHeatmapProps> = ({
         return 'bg-[var(--color-brand)] opacity-100';
       case 0:
       default:
-        return 'bg-slate-200';
+        return 'bg-[var(--color-bg-muted)]';
     }
   };
 
@@ -134,24 +134,24 @@ export const PracticeHeatmap: React.FC<PracticeHeatmapProps> = ({
     <div className="w-full space-y-6 text-left">
       {/* Mini Stats Summary */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="bg-slate-50 p-3 rounded-[16px] border border-slate-150 text-center">
-          <span className="text-[10px] sm:text-xs font-black text-slate-400 uppercase tracking-wider block">
+        <div className="bg-[var(--color-bg-subtle)] p-3 rounded-[16px] border border-[var(--color-border)] text-center">
+          <span className="text-[10px] sm:text-xs font-black text-[var(--color-text-muted)] uppercase tracking-wider block">
             {lang === 'vi' ? 'Số Ngày Tập' : 'Practice Days'}
           </span>
           <span className="text-xl sm:text-2xl font-black text-[var(--color-brand)] block mt-0.5">
             {activeDays}
           </span>
         </div>
-        <div className="bg-slate-50 p-3 rounded-[16px] border border-slate-150 text-center">
-          <span className="text-[10px] sm:text-xs font-black text-slate-400 uppercase tracking-wider block">
+        <div className="bg-[var(--color-bg-subtle)] p-3 rounded-[16px] border border-[var(--color-border)] text-center">
+          <span className="text-[10px] sm:text-xs font-black text-[var(--color-text-muted)] uppercase tracking-wider block">
             {lang === 'vi' ? 'Tổng Số Phút' : 'Total Minutes'}
           </span>
           <span className="text-xl sm:text-2xl font-black text-[var(--color-brand)] block mt-0.5">
             {totalMinutes}
           </span>
         </div>
-        <div className="bg-slate-50 p-3 rounded-[16px] border border-slate-150 text-center">
-          <span className="text-[10px] sm:text-xs font-black text-slate-400 uppercase tracking-wider block">
+        <div className="bg-[var(--color-bg-subtle)] p-3 rounded-[16px] border border-[var(--color-border)] text-center">
+          <span className="text-[10px] sm:text-xs font-black text-[var(--color-text-muted)] uppercase tracking-wider block">
             {lang === 'vi' ? 'Trung Bình/Ngày' : 'Avg Min/Day'}
           </span>
           <span className="text-xl sm:text-2xl font-black text-[var(--color-brand)] block mt-0.5">
@@ -161,7 +161,7 @@ export const PracticeHeatmap: React.FC<PracticeHeatmapProps> = ({
       </div>
 
       {/* Grid Container */}
-      <div className="p-4 rounded-[20px] border-2 border-slate-100 bg-white shadow-inner overflow-x-auto select-none">
+      <div className="p-4 rounded-[20px] border-2 border-[var(--color-border)] bg-[var(--color-bg-subtle)] shadow-inner overflow-x-auto select-none">
         <div className="min-w-[420px] flex flex-col space-y-1">
           {/* Month Header Row */}
           <div className="flex pl-[38px] text-[10px] font-black text-slate-400 h-4 relative">
@@ -225,7 +225,7 @@ export const PracticeHeatmap: React.FC<PracticeHeatmapProps> = ({
         {/* Legend */}
         <div className="flex items-center gap-1.5 text-[10px] font-black uppercase text-slate-400">
           <span>{lang === 'vi' ? 'Ít' : 'Less'}</span>
-          <div className="w-3.5 h-3.5 bg-slate-200 rounded-[2.5px]" />
+          <div className="w-3.5 h-3.5 bg-[var(--color-bg-muted)] rounded-[2.5px]" />
           <div className="w-3.5 h-3.5 bg-[var(--color-brand)] opacity-25 rounded-[2.5px]" />
           <div className="w-3.5 h-3.5 bg-[var(--color-brand)] opacity-50 rounded-[2.5px]" />
           <div className="w-3.5 h-3.5 bg-[var(--color-brand)] opacity-75 rounded-[2.5px]" />

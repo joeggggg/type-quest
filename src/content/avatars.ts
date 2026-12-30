@@ -1,3 +1,7 @@
+import {
+  isAvatarUnlocked as kitIsAvatarUnlocked,
+  resolveAvatar as kitResolveAvatar,
+} from '@app-kit/features/avatar';
 import type { Avatar } from '../types';
 
 export const AVATARS: Avatar[] = [
@@ -116,22 +120,9 @@ export const AVATARS: Avatar[] = [
 ];
 
 export function isAvatarUnlocked(avatarId: string, userLevel: number): boolean {
-  const avatar = AVATARS.find((a) => a.id === avatarId);
-  if (!avatar) return false;
-  if (avatar.unlocked) return true;
-  if (avatar.levelRequired && userLevel >= avatar.levelRequired) return true;
-  return false;
+  return kitIsAvatarUnlocked(avatarId, userLevel, AVATARS);
 }
 
 export function resolveAvatar(avatarId: string): Avatar {
-  if (avatarId && (avatarId.startsWith('http://') || avatarId.startsWith('https://'))) {
-    return {
-      id: avatarId,
-      name: 'Custom Hero',
-      icon: avatarId,
-      color: '#8B5CF6',
-      unlocked: true,
-    };
-  }
-  return AVATARS.find((a) => a.id === avatarId) || AVATARS[0];
+  return kitResolveAvatar(avatarId, AVATARS);
 }

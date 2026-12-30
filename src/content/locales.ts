@@ -1,3 +1,4 @@
+import { COMMON_STRINGS, createTranslator } from '@app-kit/features/i18n';
 import type { Locale } from '../types';
 
 export const UI_STRINGS: Record<string, Record<Locale, string>> = {
@@ -140,8 +141,4 @@ export const UI_STRINGS: Record<string, Record<Locale, string>> = {
   }
 };
 
-export function t(key: string, lang: Locale): string {
-  const translations = UI_STRINGS[key];
-  if (!translations) return key;
-  return translations[lang] || translations['en'] || key;
-}
+export const t = createTranslator<Locale>([COMMON_STRINGS, UI_STRINGS], 'en');

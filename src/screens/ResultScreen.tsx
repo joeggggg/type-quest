@@ -73,7 +73,7 @@ export const ResultScreen: React.FC = () => {
       {/* 1. LEVEL UP CELEBRATION MODAL */}
       {showLevelUp && (
         <div className="fixed inset-0 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 z-55">
-          <Card className="w-full max-w-sm bg-white border-4 border-[#FFD23F] animate-bounce-slow">
+          <Card className="w-full max-w-sm border-4 border-[#FFD23F] animate-bounce-slow">
             <div className="space-y-6 text-center">
               <h2 className="text-4xl font-black text-[#FFD23F] tracking-wide">
                 {t('levelUp', lang)}
@@ -82,7 +82,7 @@ export const ResultScreen: React.FC = () => {
               {/* Level up logo */}
               <span className="text-7xl block">🎉</span>
               
-              <p className="text-lg font-bold text-slate-700">
+              <p className="text-lg font-bold text-[var(--color-text-primary)]">
                 {t('nowLevel', lang).replace('{n}', activeProfile.level.toString())}
               </p>
 
@@ -116,12 +116,12 @@ export const ResultScreen: React.FC = () => {
         </div>
 
         {/* Score Tally Board */}
-        <Card className="bg-slate-50 p-5 rounded-[24px]">
-          <h3 className="text-sm font-black text-slate-400 uppercase tracking-wider mb-4 border-b pb-2">
+        <Card className="bg-[var(--color-bg-subtle)] p-5 rounded-[24px]">
+          <h3 className="text-sm font-black text-[var(--color-text-muted)] uppercase tracking-wider mb-4 border-b border-[var(--color-border)] pb-2">
             Score Breakdown
           </h3>
           
-          <div className="space-y-2.5 font-bold text-sm text-slate-600">
+          <div className="space-y-2.5 font-bold text-sm text-[var(--color-text-secondary)]">
             <div className="flex justify-between">
               <span>{t('baseScore', lang)}</span>
               <span>{session.score.base}</span>
@@ -151,7 +151,7 @@ export const ResultScreen: React.FC = () => {
               </div>
             )}
             
-            <div className="border-t-2 border-slate-200 pt-3 flex justify-between items-center text-lg font-black text-slate-800">
+            <div className="border-t-2 border-[var(--color-border)] pt-3 flex justify-between items-center text-lg font-black text-[var(--color-text-primary)]">
               <span>{t('totalScore', lang)}</span>
               <CoinCounter value={session.score.total} iconSize={22} className="text-xl" />
             </div>
@@ -160,20 +160,20 @@ export const ResultScreen: React.FC = () => {
 
         {/* Performance Metrics chips */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <Card className="p-3 bg-slate-50/50 text-slate-700">
-            <span className="text-xs font-black block text-slate-400 uppercase tracking-wide">Accuracy</span>
+          <Card className="p-3 bg-[var(--color-bg-subtle)] text-[var(--color-text-primary)]">
+            <span className="text-xs font-black block text-[var(--color-text-muted)] uppercase tracking-wide">Accuracy</span>
             <span className="text-lg font-black">{Math.round(session.metrics.accuracy)}%</span>
           </Card>
-          <Card className="p-3 bg-slate-50/50 text-slate-700">
-            <span className="text-xs font-black block text-slate-400 uppercase tracking-wide">Power</span>
+          <Card className="p-3 bg-[var(--color-bg-subtle)] text-[var(--color-text-primary)]">
+            <span className="text-xs font-black block text-[var(--color-text-muted)] uppercase tracking-wide">Power</span>
             <span className="text-lg font-black">{session.metrics.typingPower} WPM</span>
           </Card>
-          <Card className="p-3 bg-slate-50/50 text-slate-700">
-            <span className="text-xs font-black block text-slate-400 uppercase tracking-wide">Duration</span>
+          <Card className="p-3 bg-[var(--color-bg-subtle)] text-[var(--color-text-primary)]">
+            <span className="text-xs font-black block text-[var(--color-text-muted)] uppercase tracking-wide">Duration</span>
             <span className="text-lg font-black">{formatTime(session.metrics.completionTimeMs)}</span>
           </Card>
-          <Card className="p-3 bg-slate-50/50 text-slate-700">
-            <span className="text-xs font-black block text-slate-400 uppercase tracking-wide">Mistypes</span>
+          <Card className="p-3 bg-[var(--color-bg-subtle)] text-[var(--color-text-primary)]">
+            <span className="text-xs font-black block text-[var(--color-text-muted)] uppercase tracking-wide">Mistypes</span>
             <span className="text-lg font-black">{session.keystrokes.incorrect}</span>
           </Card>
         </div>

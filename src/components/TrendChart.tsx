@@ -16,7 +16,7 @@ export const TrendChart: React.FC<TrendChartProps> = ({
   // If we have less than 2 rounds, the UI/UX spec dictates friendly empty state handling
   if (series.length < 2) {
     return (
-      <div className="flex flex-col items-center justify-center h-48 rounded-[20px] border-2 border-dashed border-slate-200 bg-slate-50/50 text-slate-400 p-4 text-center">
+      <div className="flex flex-col items-center justify-center h-48 rounded-[20px] border-2 border-dashed border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-[var(--color-text-muted)] p-4 text-center">
         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="mb-2">
           <line x1="18" y1="20" x2="18" y2="10" />
           <line x1="12" y1="20" x2="12" y2="4" />
@@ -63,8 +63,8 @@ export const TrendChart: React.FC<TrendChartProps> = ({
 
   return (
     <div className="w-full">
-      <h4 className="text-base font-bold text-slate-700 mb-2">{label}</h4>
-      <div className="relative p-2 rounded-[20px] border-2 border-slate-100 bg-white shadow-inner overflow-hidden">
+      <h4 className="text-base font-bold text-[var(--color-text-primary)] mb-2">{label}</h4>
+      <div className="relative p-2 rounded-[20px] border-2 border-[var(--color-border)] bg-[var(--color-bg-subtle)] shadow-inner overflow-hidden">
         <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} className="overflow-visible">
           {/* Grid lines */}
           {gridLines.map((ratio, idx) => {
@@ -77,7 +77,7 @@ export const TrendChart: React.FC<TrendChartProps> = ({
                   y1={y}
                   x2={width - paddingRight}
                   y2={y}
-                  stroke="#E2E8F0"
+                  stroke="var(--color-border)"
                   strokeWidth="1.5"
                   strokeDasharray="4 4"
                 />
