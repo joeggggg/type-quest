@@ -1,9 +1,10 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { createAudioManager, getNextTrackId, getPrevTrackId, pickRandomTrackId } from '@app-kit/features/audio';
-import { isAvatarUnlocked } from '../../content/avatars';
+import { AVATARS, isAvatarUnlocked } from '../../content/avatars';
 import { BGM_TRACKS } from '../../config/appKit';
 
 const MUSIC_FOLDER_MODULES = import.meta.glob('../../../assets/music/*.{mp3,ogg,wav,m4a}');
+const AVATAR_FOLDER_MODULES = import.meta.glob('../../../assets/dice-bear-avatars/*.svg');
 
 function basename(filePath: string): string {
   const parts = filePath.split('/');
@@ -28,6 +29,20 @@ describe('Avatar Unlock Logic', () => {
     expect(isAvatarUnlocked('av_adventurer_14', 1)).toBe(true);
     expect(isAvatarUnlocked('av_adventurer_15', 1)).toBe(true);
     expect(isAvatarUnlocked('av_adventurer_16', 1)).toBe(true);
+  });
+
+  it('auto-discovers every .svg avatar in /assets/dice-bear-avatars and unlocks them at level 1', () => {
+    const svgFiles = Object.keys(AVATAR_FOLDER_MODULES).map(basename).sort();
+    expect(svgFiles.length).toBeGreaterThanOrEqual(25);
+    expect(AVATARS.length).toBe(svgFiles.length);
+
+    const uniqueIds = new Set(AVATARS.map((a) => a.id));
+    expect(uniqueIds.size).toBe(AVATARS.length);
+
+    for (const avatar of AVATARS) {
+      expect(avatar.icon.length).toBeGreaterThan(0);
+      expect(isAvatarUnlocked(avatar.id, 1)).toBe(true);
+    }
   });
 
   it('should return false for invalid avatar IDs', () => {
