@@ -3,8 +3,7 @@ import { createAudioManager, getNextTrackId, getPrevTrackId, pickRandomTrackId }
 import { isAvatarUnlocked } from '../../content/avatars';
 import { BGM_TRACKS } from '../../config/appKit';
 
-const SOURCE_MP3_MODULES = import.meta.glob('../../../assets/*.mp3');
-const PUBLIC_MP3_MODULES = import.meta.glob('../../../public/assets/*.mp3');
+const MUSIC_FOLDER_MODULES = import.meta.glob('../../../assets/music/*.{mp3,ogg,wav,m4a}');
 
 function basename(filePath: string): string {
   const parts = filePath.split('/');
@@ -45,19 +44,26 @@ describe('BGM Tracks & Full Shuffle Coverage', () => {
     globalThis.window = originalWindow;
   });
 
-  it('registers every .mp3 file from /assets and mirrors it in /public/assets', () => {
-    const sourceMp3Files = Object.keys(SOURCE_MP3_MODULES).map(basename).sort();
-    const publicMp3Files = Object.keys(PUBLIC_MP3_MODULES).map(basename).sort();
+  it('auto-discovers every audio file in /assets/music with unique IDs and valid URLs', () => {
+    const musicFiles = Object.keys(MUSIC_FOLDER_MODULES).map(basename).sort();
 
-    expect(sourceMp3Files.length).toBeGreaterThanOrEqual(10);
+    expect(musicFiles.length).toBeGreaterThanOrEqual(14);
+    expect(BGM_TRACKS.length).toBe(musicFiles.length);
 
-    const registeredFilenames = BGM_TRACKS.map((t) =>
-      basename(decodeURIComponent(t.url))
-    ).sort();
+    // Every track has a unique ID and a non-empty resolved URL
+    const uniqueIds = new Set(BGM_TRACKS.map((t) => t.id));
+    expect(uniqueIds.size).toBe(BGM_TRACKS.length);
 
-    // Every source MP3 in /assets must be registered in BGM_TRACKS and mirrored in /public/assets
-    expect(registeredFilenames).toEqual(sourceMp3Files);
-    expect(publicMp3Files).toEqual(sourceMp3Files);
+    // Legacy starter IDs stay intact for saved user profiles
+    expect(uniqueIds.has('nintendo')).toBe(true);
+    expect(uniqueIds.has('lofi')).toBe(true);
+    expect(uniqueIds.has('sunny')).toBe(true);
+    expect(uniqueIds.has('cozy')).toBe(true);
+
+    for (const track of BGM_TRACKS) {
+      expect(track.url.length).toBeGreaterThan(0);
+      expect(track.label.length).toBeGreaterThan(0);
+    }
   });
 
   it('visits every single track sequentially with next and prev', () => {
