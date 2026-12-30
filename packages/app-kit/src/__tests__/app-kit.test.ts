@@ -271,5 +271,66 @@ describe('@app-kit/features', () => {
       expect(autoChanged.length).toBe(1);
       expect(autoChanged[0]).not.toBe('nintendo');
     });
+
+    it('scales BGM volume smoothly and pauses at 0%', () => {
+      let currentVolume = -1;
+      let isPaused = true;
+
+      class MockAudio {
+        src = '';
+        loop = true;
+        get volume() {
+          return currentVolume;
+        }
+        set volume(v: number) {
+          currentVolume = v;
+        }
+        get paused() {
+          return isPaused;
+        }
+        addEventListener() {}
+        play() {
+          isPaused = false;
+          return Promise.resolve();
+        }
+        pause() {
+          isPaused = true;
+        }
+      }
+
+      globalThis.Audio = MockAudio as unknown as typeof Audio;
+
+      const manager = createAudioManager({ tracks, defaultTrack: 'nintendo', bgmGainScale: 0.2 });
+
+      manager.applySoundSettings({
+        sfxVolume: 1,
+        bgmVolume: 1,
+        muted: false,
+        bgmEnabled: true,
+        bgmTrack: 'nintendo',
+      });
+      expect(currentVolume).toBeCloseTo(0.2);
+      expect(isPaused).toBe(false);
+
+      manager.applySoundSettings({
+        sfxVolume: 1,
+        bgmVolume: 0.5,
+        muted: false,
+        bgmEnabled: true,
+        bgmTrack: 'nintendo',
+      });
+      expect(currentVolume).toBeCloseTo(0.1);
+      expect(isPaused).toBe(false);
+
+      manager.applySoundSettings({
+        sfxVolume: 1,
+        bgmVolume: 0,
+        muted: false,
+        bgmEnabled: true,
+        bgmTrack: 'nintendo',
+      });
+      expect(currentVolume).toBe(0);
+      expect(isPaused).toBe(true);
+    });
   });
 });

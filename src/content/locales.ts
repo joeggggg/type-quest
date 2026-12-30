@@ -63,6 +63,7 @@ export const UI_STRINGS: Record<string, Record<Locale, string>> = {
   levelUp: { en: 'LEVEL UP!', vi: 'LÊN CẤP RỒI!' },
   nowLevel: { en: 'You are now Level {n}! 🎉', vi: 'Bé đã đạt Cấp {n}! 🎉' },
   earnedBadge: { en: 'Unlocked Badge: {name}!', vi: 'Mở khóa huy hiệu: {name}!' },
+  quickKeysHint: { en: 'Quick keys:', vi: 'Phím tắt nhanh:' },
   
   // History & Metrics
   noAdventures: { en: 'No adventures yet — your story starts now!', vi: 'Chưa có hành trình nào — câu chuyện của bé bắt đầu từ đây!' },

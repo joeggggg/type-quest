@@ -123,7 +123,9 @@ export const HomeScreen: React.FC = () => {
                 buttonTitle: lang === 'vi' ? 'Cài đặt âm thanh' : 'Sound Settings',
                 music: lang === 'vi' ? '🎵 Nhạc nền' : '🎵 Music',
                 musicStyle: lang === 'vi' ? 'Thể loại nhạc' : 'Music Style',
+                musicVolume: lang === 'vi' ? 'Âm lượng nhạc' : 'Music Volume',
                 sounds: lang === 'vi' ? '🔊 Hiệu ứng' : '🔊 Sounds',
+                sfxVolume: lang === 'vi' ? 'Âm lượng hiệu ứng' : 'SFX Volume',
               }}
               extraContent={
                 <>

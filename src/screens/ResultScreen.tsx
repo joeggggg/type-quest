@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { useProfileStore } from '../store/profileStore';
 import { t } from '../content/locales';
@@ -8,6 +8,7 @@ import { StarRating } from '../components/StarRating';
 import { CoinCounter } from '../components/CoinCounter';
 import { WORLDS } from '../content/worlds';
 import { nextLevel } from '../engine/progression';
+import { resolveResultHotkey } from '../utils/resultHotkeys';
 
 export const ResultScreen: React.FC = () => {
   const { activeRound, startRound, setScreen } = useGameStore();
@@ -35,30 +36,79 @@ export const ResultScreen: React.FC = () => {
     }
   }, [session, activeProfile.level]);
 
-  if (!activeRound || !session) {
+  const mission = activeRound?.mission ?? null;
+  const isSuccess = session?.outcome === 'success';
+  const world = mission ? WORLDS.find((w) => w.id === mission.level.worldId) : undefined;
+  const nextL = world && mission ? nextLevel(world, mission.level.id) : null;
+
+  const handleNextClick = useCallback(() => {
+    if (nextL) {
+      startRound(nextL, lang);
+    } else {
+      setScreen('worldmap');
+    }
+  }, [nextL, startRound, lang, setScreen]);
+
+  const handleRetryClick = useCallback(() => {
+    if (mission) {
+      startRound(mission.level, lang);
+    }
+  }, [mission, startRound, lang]);
+
+  // Quick-navigation hotkeys: M (World Map), P (Play Again), N (Next Mission)
+  useEffect(() => {
+    if (!mission || !session) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      const isTextInput =
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        Boolean(target?.isContentEditable);
+
+      const action = resolveResultHotkey({
+        key: e.key,
+        code: e.code,
+        ctrlKey: e.ctrlKey,
+        metaKey: e.metaKey,
+        altKey: e.altKey,
+        isTextInput,
+        isModalOpen: showLevelUp,
+        canNextMission: isSuccess,
+      });
+
+      if (!action) return;
+      e.preventDefault();
+
+      switch (action) {
+        case 'dismissModal':
+          setShowLevelUp(false);
+          break;
+        case 'worldmap':
+          setScreen('worldmap');
+          break;
+        case 'playAgain':
+          handleRetryClick();
+          break;
+        case 'nextMission':
+          handleNextClick();
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mission, session, showLevelUp, isSuccess, setScreen, handleRetryClick, handleNextClick]);
+
+  if (!activeRound || !session || !mission) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-80px)]">
         <Button onClick={() => setScreen('worldmap')}>Return to World Map</Button>
       </div>
     );
   }
-
-  const { mission } = activeRound;
-  const isSuccess = session.outcome === 'success';
-  const world = WORLDS.find((w) => w.id === mission.level.worldId)!;
-  const nextL = nextLevel(world, mission.level.id);
-
-  const handleNextClick = () => {
-    if (nextL) {
-      startRound(nextL, lang);
-    } else {
-      setScreen('worldmap');
-    }
-  };
-
-  const handleRetryClick = () => {
-    startRound(mission.level, lang);
-  };
 
   const formatTime = (ms: number) => {
     const totalSec = Math.round(ms / 1000);
@@ -197,19 +247,80 @@ export const ResultScreen: React.FC = () => {
 
       </div>
 
-      {/* Next actions */}
-      <div className="flex flex-col sm:flex-row gap-4 mt-6">
-        <Button variant="ghost" onClick={() => setScreen('worldmap')} className="flex-1">
-          {t('worldMap', lang)}
-        </Button>
-        <Button variant="ghost" onClick={handleRetryClick} className="flex-1">
-          {t('playAgain', lang)}
-        </Button>
-        {isSuccess && (
-          <Button onClick={handleNextClick} className="flex-1">
-            {nextL ? t('nextMission', lang) : t('worldMap', lang)}
+      {/* Next actions + Hotkey Indicators */}
+      <div className="mt-6 space-y-3">
+        <div className="flex flex-col sm:flex-row gap-4">
+          <Button
+            variant="ghost"
+            onClick={() => setScreen('worldmap')}
+            className="flex-1 gap-2"
+            aria-keyshortcuts="M"
+          >
+            <span>{t('worldMap', lang)}</span>
+            <kbd className="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 text-[11px] font-mono font-black rounded-[6px] bg-[var(--color-bg-muted)] text-[var(--color-text-primary)] border border-[var(--color-border)] border-b-2 shadow-xs">
+              M
+            </kbd>
           </Button>
-        )}
+          <Button
+            variant="ghost"
+            onClick={handleRetryClick}
+            className="flex-1 gap-2"
+            aria-keyshortcuts="P"
+          >
+            <span>{t('playAgain', lang)}</span>
+            <kbd className="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 text-[11px] font-mono font-black rounded-[6px] bg-[var(--color-bg-muted)] text-[var(--color-text-primary)] border border-[var(--color-border)] border-b-2 shadow-xs">
+              P
+            </kbd>
+          </Button>
+          {isSuccess && (
+            <Button
+              onClick={handleNextClick}
+              className="flex-1 gap-2"
+              aria-keyshortcuts="N"
+            >
+              <span>{nextL ? t('nextMission', lang) : t('worldMap', lang)}</span>
+              <kbd className="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 text-[11px] font-mono font-black rounded-[6px] bg-white/25 text-white border border-white/40 border-b-2 shadow-xs">
+                N
+              </kbd>
+            </Button>
+          )}
+        </div>
+
+        {/* Shortcut instruction bar */}
+        <div
+          className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs font-bold text-[var(--color-text-muted)] bg-[var(--color-bg-subtle)] border border-[var(--color-border)] rounded-2xl px-3 py-2"
+          role="note"
+          aria-label="Keyboard shortcuts"
+        >
+          <span className="inline-flex items-center gap-1 text-[var(--color-text-secondary)]">
+            <span aria-hidden="true">⌨️</span>
+            <span>{t('quickKeysHint', lang)}</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-black rounded bg-[var(--color-bg-card)] text-[var(--color-text-primary)] border border-[var(--color-border)] border-b-2">
+              M
+            </kbd>
+            <span>{t('worldMap', lang)}</span>
+          </span>
+          <span className="opacity-40">•</span>
+          <span className="inline-flex items-center gap-1">
+            <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-black rounded bg-[var(--color-bg-card)] text-[var(--color-text-primary)] border border-[var(--color-border)] border-b-2">
+              P
+            </kbd>
+            <span>{t('playAgain', lang)}</span>
+          </span>
+          {isSuccess && (
+            <>
+              <span className="opacity-40">•</span>
+              <span className="inline-flex items-center gap-1">
+                <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-black rounded bg-[var(--color-bg-card)] text-[var(--color-text-primary)] border border-[var(--color-border)] border-b-2">
+                  N
+                </kbd>
+                <span>{nextL ? t('nextMission', lang) : t('worldMap', lang)}</span>
+              </span>
+            </>
+          )}
+        </div>
       </div>
 
     </div>

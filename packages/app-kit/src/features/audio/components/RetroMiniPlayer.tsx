@@ -12,6 +12,7 @@ export interface RetroMiniPlayerLabels {
   playlist?: string;
   mute?: string;
   unmute?: string;
+  volume?: string;
   minimize?: string;
   expand?: string;
 }
@@ -43,6 +44,8 @@ export const RetroMiniPlayer: React.FC<RetroMiniPlayerProps> = ({
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [showPlaylist, setShowPlaylist] = useState(false);
   const playedBagRef = useRef<Set<string>>(new Set());
+  const volTrackRef = useRef<HTMLDivElement>(null);
+  const isDraggingVolRef = useRef(false);
 
   if (tracks.length === 0) return null;
 
@@ -134,6 +137,45 @@ export const RetroMiniPlayer: React.FC<RetroMiniPlayerProps> = ({
     e.stopPropagation();
     onChange({ muted: !settings.muted });
   };
+
+  const applyVolumeFromClientX = (clientX: number) => {
+    const trackEl = volTrackRef.current;
+    if (!trackEl) return;
+    const rect = trackEl.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const ratio = Math.min(Math.max((clientX - rect.left) / rect.width, 0), 1);
+    const snapped = Math.round(ratio * 20) / 20; // 5% steps
+    onChange({
+      bgmVolume: snapped,
+      muted: snapped === 0 ? true : false,
+      ...(snapped > 0 ? { bgmEnabled: true } : {}),
+    });
+  };
+
+  const handleVolumePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    if (preserveFocus) {
+      e.preventDefault();
+    }
+    isDraggingVolRef.current = true;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    applyVolumeFromClientX(e.clientX);
+  };
+
+  const handleVolumePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingVolRef.current) return;
+    e.stopPropagation();
+    applyVolumeFromClientX(e.clientX);
+  };
+
+  const handleVolumePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingVolRef.current) return;
+    e.stopPropagation();
+    isDraggingVolRef.current = false;
+    e.currentTarget.releasePointerCapture?.(e.pointerId);
+  };
+
+  const effectiveVolPct = settings.muted ? 0 : Math.round(Math.min(Math.max(settings.bgmVolume, 0), 1) * 100);
 
   const btnFocusProps = preserveFocus ? { tabIndex: -1, onMouseDown: preventFocusLoss } : {};
 
@@ -437,6 +479,47 @@ export const RetroMiniPlayer: React.FC<RetroMiniPlayerProps> = ({
             >
               {settings.muted ? '🔇' : '🔊'}
             </button>
+          </div>
+
+          {/* Retro Winamp-Style Volume Slider */}
+          <div className="flex items-center gap-1.5 px-1 pt-0.5">
+            <span className="text-[8px] font-bold text-[#9aa6bc] tracking-wider uppercase shrink-0">
+              {labels?.volume ?? 'VOL'}
+            </span>
+            <div
+              ref={volTrackRef}
+              role="slider"
+              aria-label="Music volume"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={effectiveVolPct}
+              tabIndex={preserveFocus ? -1 : 0}
+              onMouseDown={preventFocusLoss}
+              onPointerDown={handleVolumePointerDown}
+              onPointerMove={handleVolumePointerMove}
+              onPointerUp={handleVolumePointerUp}
+              onPointerCancel={handleVolumePointerUp}
+              className="relative flex-1 h-3 rounded-[2px] bg-[#09190e] border-t border-l border-[#040905] border-b border-r border-[#555e70] cursor-ew-resize flex items-center px-[2px] touch-none"
+            >
+              {/* Classic Winamp green -> amber -> red volume meter fill */}
+              <div
+                className="h-1.5 rounded-[1px] transition-[width] duration-75"
+                style={{
+                  width: `${effectiveVolPct}%`,
+                  background:
+                    'linear-gradient(90deg, #22c55e 0%, #84cc16 55%, #facc15 80%, #ef4444 100%)',
+                }}
+              />
+              {/* Brushed-metal thumb knob */}
+              <span
+                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-3.5 rounded-[2px] bg-gradient-to-b from-[#a7b2c7] to-[#566073] border-t border-l border-[#d8e0ef] border-b border-r border-[#1a1f29] shadow-sm pointer-events-none"
+                style={{ left: `${effectiveVolPct}%` }}
+                aria-hidden="true"
+              />
+            </div>
+            <span className="text-[8px] font-bold text-[#4dff69] bg-[#09190e] border border-[#243d2b] rounded-[2px] px-1 py-[1px] w-8 text-right shrink-0">
+              {effectiveVolPct}%
+            </span>
           </div>
         </div>
       </div>
