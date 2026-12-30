@@ -1,0 +1,55 @@
+{
+  "name": "@app-kit/features",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Reusable feature modules (theme + dark mode, audio, avatar, profiles, i18n, parental gate, analytics, UI kit) for React + Vite apps",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./theme": {
+      "types": "./src/features/theme/index.ts",
+      "default": "./src/features/theme/index.ts"
+    },
+    "./theme/styles.css": "./src/features/theme/styles.css",
+    "./audio": {
+      "types": "./src/features/audio/index.ts",
+      "default": "./src/features/audio/index.ts"
+    },
+    "./avatar": {
+      "types": "./src/features/avatar/index.ts",
+      "default": "./src/features/avatar/index.ts"
+    },
+    "./profiles": {
+      "types": "./src/features/profiles/index.ts",
+      "default": "./src/features/profiles/index.ts"
+    },
+    "./i18n": {
+      "types": "./src/features/i18n/index.ts",
+      "default": "./src/features/i18n/index.ts"
+    },
+    "./parental-gate": {
+      "types": "./src/features/parental-gate/index.ts",
+      "default": "./src/features/parental-gate/index.ts"
+    },
+    "./analytics": {
+      "types": "./src/features/analytics/index.ts",
+      "default": "./src/features/analytics/index.ts"
+    },
+    "./ui": {
+      "types": "./src/features/ui/index.ts",
+      "default": "./src/features/ui/index.ts"
+    }
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0",
+    "zustand": "^5.0.0"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ]
+}

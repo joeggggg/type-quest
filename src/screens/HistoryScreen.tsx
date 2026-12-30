@@ -22,7 +22,7 @@ export const HistoryScreen: React.FC = () => {
     return (
       <div className="max-w-md mx-auto px-6 py-12 text-center min-h-[calc(100vh-80px)] flex flex-col justify-center items-center space-y-6">
         <span className="text-7xl block animate-bounce-slow">🗺️</span>
-        <h3 className="text-2xl font-black text-slate-800">
+        <h3 className="text-2xl font-black text-[var(--color-text-primary)]">
           {t('noAdventures', lang)}
         </h3>
         <Button variant="primary" onClick={() => setScreen('worldmap')}>
@@ -67,32 +67,32 @@ export const HistoryScreen: React.FC = () => {
       
       {/* 1. Summary Cards row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card className="p-4 text-center bg-slate-50/50">
-          <span className="text-xs font-black text-slate-400 uppercase tracking-wide">
+        <Card className="p-4 text-center">
+          <span className="text-xs font-black text-[var(--color-text-muted)] uppercase tracking-wide">
             {t('roundsPlayed', lang)}
           </span>
-          <span className="text-2xl font-black text-slate-700 block mt-1">
+          <span className="text-2xl font-black text-[var(--color-text-primary)] block mt-1">
             {totalRounds}
           </span>
         </Card>
-        <Card className="p-4 text-center bg-slate-50/50">
-          <span className="text-xs font-black text-slate-400 uppercase tracking-wide">
+        <Card className="p-4 text-center">
+          <span className="text-xs font-black text-[var(--color-text-muted)] uppercase tracking-wide">
             {t('avgAccuracy', lang)}
           </span>
           <span className="text-2xl font-black text-emerald-500 block mt-1">
             {avgAccuracy}%
           </span>
         </Card>
-        <Card className="p-4 text-center bg-slate-50/50">
-          <span className="text-xs font-black text-slate-400 uppercase tracking-wide">
+        <Card className="p-4 text-center">
+          <span className="text-xs font-black text-[var(--color-text-muted)] uppercase tracking-wide">
             {t('avgSpeed', lang)}
           </span>
           <span className="text-2xl font-black text-sky-500 block mt-1">
             {avgSpeed} WPM
           </span>
         </Card>
-        <Card className="p-4 text-center bg-slate-50/50">
-          <span className="text-xs font-black text-slate-400 uppercase tracking-wide">
+        <Card className="p-4 text-center">
+          <span className="text-xs font-black text-[var(--color-text-muted)] uppercase tracking-wide">
             {t('bestScore', lang)}
           </span>
           <span className="text-2xl font-black text-yellow-500 block mt-1">
@@ -113,7 +113,7 @@ export const HistoryScreen: React.FC = () => {
 
       {/* 3. History logs table / card list */}
       <div className="space-y-4 text-left">
-        <h3 className="text-2xl font-black text-slate-800">
+        <h3 className="text-2xl font-black text-[var(--color-text-primary)]">
           Round Logs
         </h3>
         
@@ -132,10 +132,10 @@ export const HistoryScreen: React.FC = () => {
               >
                 {/* Level Title + Timestamp */}
                 <div>
-                  <h4 className="font-black text-slate-800 text-base">
+                  <h4 className="font-black text-[var(--color-text-primary)] text-base">
                     {round.missionName}
                   </h4>
-                  <span className="text-xs text-slate-400 font-bold font-mono">
+                  <span className="text-xs text-[var(--color-text-muted)] font-bold font-mono">
                     {formatDate(round.startedAt)}
                   </span>
                 </div>
@@ -152,7 +152,7 @@ export const HistoryScreen: React.FC = () => {
                 </div>
 
                 {/* Performance indicators */}
-                <div className="flex gap-6 font-mono text-xs font-bold text-slate-500">
+                <div className="flex gap-6 font-mono text-xs font-bold text-[var(--color-text-secondary)]">
                   <div>
                     <span className="text-slate-400 block leading-none mb-0.5">ACCURACY</span>
                     <span>{Math.round(round.metrics.accuracy)}%</span>

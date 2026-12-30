@@ -109,12 +109,12 @@ export const AchievementsScreen: React.FC = () => {
     <div className="max-w-4xl mx-auto px-6 py-6 space-y-8 min-h-[calc(100vh-80px)] text-left">
       
       {/* 1. Header with Badges progress */}
-      <Card className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-50/50 p-5 border-2 border-slate-100">
+      <Card className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5">
         <div>
-          <h3 className="text-2xl font-black text-slate-800">
+          <h3 className="text-2xl font-black text-[var(--color-text-primary)]">
             {t('badgesGridTitle', lang)}
           </h3>
-          <p className="text-sm font-bold text-slate-400 mt-1">
+          <p className="text-sm font-bold text-[var(--color-text-muted)] mt-1">
             {t('badgesProgress', lang)
               .replace('{earned}', earnedCount.toString())
               .replace('{total}', totalCount.toString())}
@@ -140,8 +140,8 @@ export const AchievementsScreen: React.FC = () => {
               key={ach.id}
               className={`flex flex-col items-center text-center p-4 min-h-[180px] justify-between relative ${
                 isEarned 
-                  ? 'border-amber-200 bg-amber-50/5' 
-                  : 'bg-slate-100/50 border-dashed opacity-65'
+                  ? 'border-amber-300/70' 
+                  : 'bg-[var(--color-bg-subtle)] border-dashed opacity-65'
               }`}
             >
               {/* Badge Rarity ribbon dot */}
@@ -152,16 +152,16 @@ export const AchievementsScreen: React.FC = () => {
               />
 
               {/* Badge Icon */}
-              <div className={`p-3 rounded-full ${isEarned ? 'bg-amber-100/60' : 'bg-slate-200 text-slate-400'}`}>
+              <div className={`p-3 rounded-full ${isEarned ? 'bg-amber-400/20' : 'bg-[var(--color-bg-muted)] text-[var(--color-text-muted)]'}`}>
                 {renderBadgeIcon(ach.icon, rarityColor, isEarned)}
               </div>
 
               {/* Text info */}
               <div className="space-y-1 mt-2">
-                <h4 className={`text-base font-black ${isEarned ? 'text-slate-800' : 'text-slate-400'}`}>
+                <h4 className={`text-base font-black ${isEarned ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'}`}>
                   {name}
                 </h4>
-                <p className="text-xs font-bold text-slate-400 leading-normal">
+                <p className="text-xs font-bold text-[var(--color-text-secondary)] leading-normal">
                   {desc}
                 </p>
               </div>
@@ -182,7 +182,7 @@ export const AchievementsScreen: React.FC = () => {
         
         {/* Unlocked Avatars */}
         <Card className="p-5">
-          <h4 className="text-lg font-black text-slate-800 mb-4">
+          <h4 className="text-lg font-black text-[var(--color-text-primary)] mb-4">
             Heroes Unlocked
           </h4>
           <div className="flex flex-wrap gap-4">
@@ -191,7 +191,7 @@ export const AchievementsScreen: React.FC = () => {
               return (
                 <div key={av.id} className="flex flex-col items-center gap-1.5">
                   <AvatarBubble avatar={av} size="md" locked={!isUnlocked} />
-                  <span className={`text-xs font-black ${isUnlocked ? 'text-slate-700' : 'text-slate-400'}`}>
+                  <span className={`text-xs font-black ${isUnlocked ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'}`}>
                     {av.name.split(' ')[1] || av.name}
                   </span>
                 </div>
@@ -202,7 +202,7 @@ export const AchievementsScreen: React.FC = () => {
 
         {/* Unlocked Worlds */}
         <Card className="p-5">
-          <h4 className="text-lg font-black text-slate-800 mb-4">
+          <h4 className="text-lg font-black text-[var(--color-text-primary)] mb-4">
             {t('unlockedWorldsTitle', lang)}
           </h4>
           <div className="grid grid-cols-2 gap-2 text-sm font-bold">
@@ -215,8 +215,8 @@ export const AchievementsScreen: React.FC = () => {
                   key={w.id}
                   className={`p-3 rounded-[16px] flex items-center gap-2 border ${
                     isUnlocked
-                      ? 'border-[var(--color-brand)]/20 bg-[var(--color-highlight-bg)]/20 text-slate-700'
-                      : 'border-slate-200 text-slate-400 bg-slate-100/50 opacity-60'
+                      ? 'border-[var(--color-brand)]/30 bg-[var(--color-highlight-bg)]/50 text-[var(--color-text-primary)]'
+                      : 'border-[var(--color-border)] text-[var(--color-text-muted)] bg-[var(--color-bg-subtle)] opacity-60'
                   }`}
                 >
                   <span className="text-xl">
