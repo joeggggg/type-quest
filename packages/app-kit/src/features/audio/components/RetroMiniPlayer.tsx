@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { getNextTrackId, getPrevTrackId, pickRandomTrackId } from '../playlist';
 import type { AudioSettings, AudioTrack } from '../types';
 
@@ -42,6 +42,7 @@ export const RetroMiniPlayer: React.FC<RetroMiniPlayerProps> = ({
 }) => {
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [showPlaylist, setShowPlaylist] = useState(false);
+  const playedBagRef = useRef<Set<string>>(new Set());
 
   if (tracks.length === 0) return null;
 
@@ -52,6 +53,18 @@ export const RetroMiniPlayer: React.FC<RetroMiniPlayerProps> = ({
   const currentTrack = tracks[currentIdx] || tracks[0];
   const isPlaying = settings.bgmEnabled && !settings.muted && settings.bgmVolume > 0;
   const isShuffle = Boolean(settings.shuffle);
+
+  const pickNextShuffledTrack = (fromTrackId: string): string => {
+    const bag = playedBagRef.current;
+    bag.add(fromTrackId);
+    if (bag.size >= tracks.length) {
+      bag.clear();
+      bag.add(fromTrackId);
+    }
+    const nextId = pickRandomTrackId(tracks, fromTrackId, Math.random, bag);
+    bag.add(nextId);
+    return nextId;
+  };
 
   const trackNumber = `${String(currentIdx + 1).padStart(2, '0')}/${String(tracks.length).padStart(2, '0')}`;
   // Strip leading emoji for crisp dot-matrix LCD look while preserving readable track title
@@ -78,29 +91,35 @@ export const RetroMiniPlayer: React.FC<RetroMiniPlayerProps> = ({
 
   const handlePrev = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const prevId = getPrevTrackId(tracks, currentTrack.id, isShuffle);
+    const prevId = isShuffle
+      ? pickNextShuffledTrack(currentTrack.id)
+      : getPrevTrackId(tracks, currentTrack.id, false);
     onChange({ bgmTrack: prevId, bgmEnabled: true, muted: false });
   };
 
   const handleNext = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const nextId = getNextTrackId(tracks, currentTrack.id, isShuffle);
+    const nextId = isShuffle
+      ? pickNextShuffledTrack(currentTrack.id)
+      : getNextTrackId(tracks, currentTrack.id, false);
     onChange({ bgmTrack: nextId, bgmEnabled: true, muted: false });
   };
 
   const handleToggleShuffle = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!isShuffle) {
-      const randomId = pickRandomTrackId(tracks, currentTrack.id);
+      playedBagRef.current.clear();
+      const randomId = pickNextShuffledTrack(currentTrack.id);
       onChange({ shuffle: true, bgmTrack: randomId, bgmEnabled: true, muted: false });
     } else {
+      playedBagRef.current.clear();
       onChange({ shuffle: false });
     }
   };
 
   const handleShuffleNow = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const randomId = pickRandomTrackId(tracks, currentTrack.id);
+    const randomId = pickNextShuffledTrack(currentTrack.id);
     onChange({ shuffle: true, bgmTrack: randomId, bgmEnabled: true, muted: false });
     setShowPlaylist(false);
   };

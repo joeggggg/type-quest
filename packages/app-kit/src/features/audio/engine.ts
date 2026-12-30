@@ -19,6 +19,7 @@ export function createAudioManager(config: AudioManagerConfig): AudioManagerApi 
   let bgmAudio: HTMLAudioElement | null = null;
   let currentSettings: AudioSettings = { ...DEFAULT_AUDIO_SETTINGS, bgmTrack: defaultTrack };
   let onTrackEndedListener: ((nextTrackId: string) => void) | null = null;
+  const shufflePlayedIds = new Set<string>();
 
   function getAudioContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -78,8 +79,16 @@ export function createAudioManager(config: AudioManagerConfig): AudioManagerApi 
 
   function handleBgmEnded() {
     if (!currentSettings.shuffle || tracks.length <= 1) return;
-    const nextTrackId = pickRandomTrackId(tracks, currentSettings.bgmTrack || defaultTrack);
+    const activeTrack = currentSettings.bgmTrack || defaultTrack;
+    shufflePlayedIds.add(activeTrack);
+    if (shufflePlayedIds.size >= tracks.length) {
+      shufflePlayedIds.clear();
+      shufflePlayedIds.add(activeTrack);
+    }
+
+    const nextTrackId = pickRandomTrackId(tracks, activeTrack, Math.random, shufflePlayedIds);
     if (!nextTrackId) return;
+    shufflePlayedIds.add(nextTrackId);
 
     const nextSettings: AudioSettings = {
       ...currentSettings,
