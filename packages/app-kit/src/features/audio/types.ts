@@ -10,6 +10,7 @@ export interface AudioSettings {
   muted: boolean;
   bgmEnabled: boolean;
   bgmTrack: string;
+  shuffle?: boolean;
 }
 
 export interface AudioManagerConfig {
@@ -38,4 +39,6 @@ export interface AudioManagerApi {
   startBGM: (settings: AudioSettings) => void;
   stopBGM: () => void;
   updateBGMVolume: (settings: AudioSettings) => void;
+  /** Register a listener called when a track finishes in shuffle mode and auto-advances */
+  setOnTrackEnded: (listener: ((nextTrackId: string) => void) | null) => void;
 }

@@ -74,7 +74,7 @@ export const SoundControlPopover: React.FC<SoundControlPopoverProps> = ({
               <span className="text-[10px] font-black text-[var(--color-text-muted)] uppercase tracking-widest">
                 {labels?.musicStyle ?? 'Music Style'}
               </span>
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-2 gap-1.5 max-h-36 overflow-y-auto pr-0.5">
                 {tracks.map((track) => {
                   const isSelected = settings.bgmTrack === track.id;
                   return (

@@ -38,6 +38,12 @@ export const BGM_TRACKS: AudioTrack[] = [
   { id: 'lofi', label: '🎧 Lofi', url: '/assets/Seven_Minutes_Past_Sunset.mp3' },
   { id: 'sunny', label: '☀️ Sunny', url: '/assets/Sunny_Side_Quest.mp3' },
   { id: 'cozy', label: '🏡 Cozy', url: encodeURI('/assets/Nắng_Nghiêng_Trên_Phím.mp3') },
+  { id: 'august-sunlight', label: '🌤️ August Sunlight', url: '/assets/August_Sunlight.mp3' },
+  { id: 'glass-branches', label: '🌿 Glass Branches', url: '/assets/Glass_Branches.mp3' },
+  { id: 'golden-afternoon', label: '🌅 Golden Afternoon', url: '/assets/Golden_Afternoon.mp3' },
+  { id: 'half-light-highway', label: '🛣️ Half Light', url: '/assets/Half_Light_Highway.mp3' },
+  { id: 'lily-pad-hop', label: '🐸 Lily Pad Hop', url: '/assets/Lily_Pad_Hop.mp3' },
+  { id: 'paper-boats', label: '⛵ Paper Boats', url: '/assets/Pocketful_of_Paper_Boats.mp3' },
 ];
 
 export const useThemeStore = createThemeStore({

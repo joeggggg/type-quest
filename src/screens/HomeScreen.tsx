@@ -113,6 +113,7 @@ export const HomeScreen: React.FC = () => {
                   ...(patch.muted !== undefined ? { muted: patch.muted } : {}),
                   ...(patch.bgmVolume !== undefined ? { bgmVolume: patch.bgmVolume } : {}),
                   ...(patch.sfxVolume !== undefined ? { sfxVolume: patch.sfxVolume } : {}),
+                  ...(patch.shuffle !== undefined ? { shuffle: patch.shuffle } : {}),
                   ...(patch.bgmTrack !== undefined
                     ? { bgmTheme: patch.bgmTrack as SoundSettings['bgmTheme'] }
                     : {}),

@@ -1,3 +1,4 @@
+import { pickRandomTrackId } from './playlist';
 import type { AudioManagerApi, AudioManagerConfig, AudioSettings } from './types';
 
 export const DEFAULT_AUDIO_SETTINGS: AudioSettings = {
@@ -6,6 +7,7 @@ export const DEFAULT_AUDIO_SETTINGS: AudioSettings = {
   muted: false,
   bgmEnabled: true,
   bgmTrack: '',
+  shuffle: false,
 };
 
 export function createAudioManager(config: AudioManagerConfig): AudioManagerApi {
@@ -15,6 +17,8 @@ export function createAudioManager(config: AudioManagerConfig): AudioManagerApi 
 
   let audioCtx: AudioContext | null = null;
   let bgmAudio: HTMLAudioElement | null = null;
+  let currentSettings: AudioSettings = { ...DEFAULT_AUDIO_SETTINGS, bgmTrack: defaultTrack };
+  let onTrackEndedListener: ((nextTrackId: string) => void) | null = null;
 
   function getAudioContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -72,6 +76,19 @@ export function createAudioManager(config: AudioManagerConfig): AudioManagerApi 
     }
   }
 
+  function handleBgmEnded() {
+    if (!currentSettings.shuffle || tracks.length <= 1) return;
+    const nextTrackId = pickRandomTrackId(tracks, currentSettings.bgmTrack || defaultTrack);
+    if (!nextTrackId) return;
+
+    const nextSettings: AudioSettings = {
+      ...currentSettings,
+      bgmTrack: nextTrackId,
+    };
+    manager.applySoundSettings(nextSettings);
+    onTrackEndedListener?.(nextTrackId);
+  }
+
   const manager: AudioManagerApi = {
     tracks,
     defaultTrack,
@@ -115,7 +132,12 @@ export function createAudioManager(config: AudioManagerConfig): AudioManagerApi 
       playTone(260, 0.6, 'sine', settings.sfxVolume * 0.8, 0.5);
     },
 
+    setOnTrackEnded(listener) {
+      onTrackEndedListener = listener;
+    },
+
     applySoundSettings(settings: AudioSettings) {
+      currentSettings = { ...settings };
       if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
 
       const resolvedUrl =
@@ -127,8 +149,11 @@ export function createAudioManager(config: AudioManagerConfig): AudioManagerApi 
 
       if (!bgmAudio) {
         bgmAudio = new Audio();
-        bgmAudio.loop = true;
+        bgmAudio.addEventListener('ended', handleBgmEnded);
       }
+
+      // Loop single track normally; disable loop in shuffle mode so 'ended' triggers random next track
+      bgmAudio.loop = !(settings.shuffle && tracks.length > 1);
 
       const isMuted = settings.muted || !settings.bgmEnabled || settings.bgmVolume <= 0;
       bgmAudio.volume = isMuted ? 0 : settings.bgmVolume * bgmGainScale;
@@ -138,9 +163,8 @@ export function createAudioManager(config: AudioManagerConfig): AudioManagerApi 
         const targetSrc = decodeURIComponent(resolvedUrl);
 
         if (!bgmAudio.src || !currentSrc.endsWith(targetSrc)) {
-          const wasPlaying = !bgmAudio.paused;
           bgmAudio.src = resolvedUrl;
-          if (wasPlaying && !isMuted) {
+          if (!isMuted) {
             bgmAudio.play()?.catch(() => {
               // Autoplay deferred until user interaction
             });
