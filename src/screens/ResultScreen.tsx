@@ -7,7 +7,7 @@ import { Card } from '../components/Card';
 import { StarRating } from '../components/StarRating';
 import { CoinCounter } from '../components/CoinCounter';
 import { WORLDS } from '../content/worlds';
-import { nextLevel } from '../engine/progression';
+import { nextPlayableLevel } from '../engine/progression';
 import { resolveResultHotkey } from '../utils/resultHotkeys';
 
 export const ResultScreen: React.FC = () => {
@@ -39,15 +39,15 @@ export const ResultScreen: React.FC = () => {
   const mission = activeRound?.mission ?? null;
   const isSuccess = session?.outcome === 'success';
   const world = mission ? WORLDS.find((w) => w.id === mission.level.worldId) : undefined;
-  const nextL = world && mission ? nextLevel(world, mission.level.id) : null;
+  const nextL =
+    world && mission ? nextPlayableLevel(WORLDS, world, mission.level.id, activeProfile) : null;
+  const canGoNext = Boolean(isSuccess && nextL);
 
   const handleNextClick = useCallback(() => {
     if (nextL) {
       startRound(nextL, lang);
-    } else {
-      setScreen('worldmap');
     }
-  }, [nextL, startRound, lang, setScreen]);
+  }, [nextL, startRound, lang]);
 
   const handleRetryClick = useCallback(() => {
     if (mission) {
@@ -76,7 +76,7 @@ export const ResultScreen: React.FC = () => {
         altKey: e.altKey,
         isTextInput,
         isModalOpen: showLevelUp,
-        canNextMission: isSuccess,
+        canNextMission: canGoNext,
       });
 
       if (!action) return;
@@ -100,7 +100,7 @@ export const ResultScreen: React.FC = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [mission, session, showLevelUp, isSuccess, setScreen, handleRetryClick, handleNextClick]);
+  }, [mission, session, showLevelUp, canGoNext, setScreen, handleRetryClick, handleNextClick]);
 
   if (!activeRound || !session || !mission) {
     return (
@@ -272,13 +272,13 @@ export const ResultScreen: React.FC = () => {
               P
             </kbd>
           </Button>
-          {isSuccess && (
+          {canGoNext && (
             <Button
               onClick={handleNextClick}
               className="flex-1 gap-2"
               aria-keyshortcuts="N"
             >
-              <span>{nextL ? t('nextMission', lang) : t('worldMap', lang)}</span>
+              <span>{t('nextMission', lang)}</span>
               <kbd className="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 text-[11px] font-mono font-black rounded-[6px] bg-white/25 text-white border border-white/40 border-b-2 shadow-xs">
                 N
               </kbd>
@@ -309,14 +309,14 @@ export const ResultScreen: React.FC = () => {
             </kbd>
             <span>{t('playAgain', lang)}</span>
           </span>
-          {isSuccess && (
+          {canGoNext && (
             <>
               <span className="opacity-40">•</span>
               <span className="inline-flex items-center gap-1">
                 <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-black rounded bg-[var(--color-bg-card)] text-[var(--color-text-primary)] border border-[var(--color-border)] border-b-2">
                   N
                 </kbd>
-                <span>{nextL ? t('nextMission', lang) : t('worldMap', lang)}</span>
+                <span>{t('nextMission', lang)}</span>
               </span>
             </>
           )}
