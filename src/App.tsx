@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { AppKitProvider, useFeatureEnabled } from '@app-kit/features';
-import { useAudioAutoplayUnlock } from '@app-kit/features/audio';
+import { RetroMiniPlayer, useAudioAutoplayUnlock } from '@app-kit/features/audio';
+import type { AudioSettings } from '@app-kit/features/audio';
 import { useScreenTracking } from '@app-kit/features/analytics';
 import { BottomNav } from '@app-kit/features/ui';
 import type { BottomNavItem } from '@app-kit/features/ui';
-import { appAnalytics, appAudioManager, appKit, useThemeStore } from './config/appKit';
+import { appAnalytics, appAudioManager, appKit, BGM_TRACKS, useThemeStore } from './config/appKit';
 import { useGameStore } from './store/gameStore';
 import { useProfileStore } from './store/profileStore';
 import type { GameScreen, SoundSettings } from './types';
@@ -30,7 +31,7 @@ const DEFAULT_SOUND: SoundSettings = {
 
 const AppShell: React.FC = () => {
   const { screen, setScreen } = useGameStore();
-  const { getActiveProfile, profiles } = useProfileStore();
+  const { getActiveProfile, profiles, updateSoundSettings } = useProfileStore();
   const syncFromSystem = useThemeStore((s) => s.syncFromSystem);
 
   const audioEnabled = useFeatureEnabled('audio');
@@ -44,7 +45,30 @@ const AppShell: React.FC = () => {
     [activeProfile?.soundSettings]
   );
 
-  useAudioAutoplayUnlock(appAudioManager, audioSettings, audioEnabled);
+  const handleAudioPatch = useCallback(
+    (patch: Partial<AudioSettings>) => {
+      updateSoundSettings({
+        ...(patch.bgmEnabled !== undefined ? { bgmEnabled: patch.bgmEnabled } : {}),
+        ...(patch.muted !== undefined ? { muted: patch.muted } : {}),
+        ...(patch.bgmVolume !== undefined ? { bgmVolume: patch.bgmVolume } : {}),
+        ...(patch.sfxVolume !== undefined ? { sfxVolume: patch.sfxVolume } : {}),
+        ...(patch.shuffle !== undefined ? { shuffle: patch.shuffle } : {}),
+        ...(patch.bgmTrack !== undefined
+          ? { bgmTheme: patch.bgmTrack as SoundSettings['bgmTheme'] }
+          : {}),
+      });
+    },
+    [updateSoundSettings]
+  );
+
+  const handleAutoAdvanceTrack = useCallback(
+    (nextTrackId: string) => {
+      updateSoundSettings({ bgmTheme: nextTrackId as SoundSettings['bgmTheme'] });
+    },
+    [updateSoundSettings]
+  );
+
+  useAudioAutoplayUnlock(appAudioManager, audioSettings, audioEnabled, handleAutoAdvanceTrack);
 
   useEffect(() => {
     syncFromSystem();
@@ -144,6 +168,41 @@ const AppShell: React.FC = () => {
   return (
     <div className="flex flex-col min-h-screen bg-[var(--color-bg-app)] text-[var(--color-text-primary)]">
       <main className="flex-1 pb-24">{renderActiveScreen()}</main>
+
+      {/* Compact 90's Retro Mini MP3 Player — accessible everywhere including active gameplay */}
+      {audioEnabled && activeProfile !== null && (
+        <div
+          className={`fixed right-4 ${
+            showNav ? 'bottom-24 z-[45]' : 'bottom-4 z-[52]'
+          }`}
+        >
+          <RetroMiniPlayer
+            settings={audioSettings}
+            tracks={BGM_TRACKS}
+            onChange={handleAudioPatch}
+            brandLabel="TQ-MP3"
+            preserveFocus
+            labels={
+              lang === 'vi'
+                ? {
+                    prev: 'Bài trước',
+                    play: 'Phát nhạc',
+                    pause: 'Tạm dừng nhạc',
+                    next: 'Bài tiếp theo',
+                    shuffle: 'Phát ngẫu nhiên',
+                    shuffleNow: 'NGẪU NHIÊN',
+                    playlist: 'Danh sách nhạc',
+                    mute: 'Tắt tiếng',
+                    unmute: 'Bật tiếng',
+                    minimize: 'Thu nhỏ máy phát',
+                    expand: 'Mở máy phát nhạc',
+                  }
+                : undefined
+            }
+          />
+        </div>
+      )}
+
       {showNav && <BottomNav items={navItems} activeId={screen} onSelect={setScreen} />}
     </div>
   );

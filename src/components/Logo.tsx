@@ -54,24 +54,17 @@ export const Logo: React.FC<LogoProps> = ({ className = '', size = 'md' }) => {
         
         {/* Keycap Dish (Inner Face) */}
         <rect x="18" y="21" width="64" height="52" rx="12" fill="url(#keycapGradient)" />
-        
-        {/* Rocket Icon Body */}
+
+        {/* Bold Stylized "T" Key Legend */}
         <path
-          d="M50 30C44 37 42 45 42 53C42 56 44 57 46 57H54C56 57 58 56 58 53C58 45 56 37 50 30Z"
-          fill="url(#rocketGradient)"
+          d="M32 33C32 30.8 33.8 29 36 29H64C66.2 29 68 30.8 68 33C68 35.2 66.2 37 64 37H54.5V60C54.5 62.5 52.5 64.5 50 64.5C47.5 64.5 45.5 62.5 45.5 60V37H36C33.8 37 32 35.2 32 33Z"
+          fill="url(#keyLegendGradient)"
         />
-        {/* Rocket Wings */}
+        {/* Playful Quest Sparkle */}
         <path
-          d="M42 53C42 58 38 61 34 62C36 64 39 65 43 65H57C61 65 64 64 66 62C62 61 58 58 58 53"
+          d="M67 45L69 50L74 52L69 54L67 59L65 54L60 52L65 50L67 45Z"
           fill="#FFD23F"
         />
-        {/* Exhaust flame */}
-        <path
-          d="M47 65C47 72 50 77 50 77C50 77 53 72 53 65H47Z"
-          fill="url(#fireGradient)"
-        />
-        {/* Rocket Window */}
-        <circle cx="50" cy="42" r="4" fill="#EAFBF4" />
 
         {/* Gradients */}
         <defs>
@@ -79,13 +72,9 @@ export const Logo: React.FC<LogoProps> = ({ className = '', size = 'md' }) => {
             <stop stopColor="#FFFFFF" />
             <stop offset="1" stopColor="#E2E8F0" />
           </linearGradient>
-          <linearGradient id="rocketGradient" x1="50" y1="30" x2="50" y2="57" gradientUnits="userSpaceOnUse">
+          <linearGradient id="keyLegendGradient" x1="36" y1="29" x2="64" y2="64" gradientUnits="userSpaceOnUse">
             <stop stopColor="#FF6B4A" />
             <stop offset="1" stopColor="#FF8FB1" />
-          </linearGradient>
-          <linearGradient id="fireGradient" x1="50" y1="65" x2="50" y2="77" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#FFB800" />
-            <stop offset="1" stopColor="#FF6B4A" />
           </linearGradient>
         </defs>
       </svg>

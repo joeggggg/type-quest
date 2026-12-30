@@ -8,7 +8,7 @@ Reusable, feature-managed React + Vite + Zustand building blocks extracted from 
 |---|---|---|
 | **Core Registry** | `@app-kit/features` | `defineAppKit`, `AppKitProvider`, `useAppKit`, `useFeatureEnabled`, `createSafeStorage` |
 | **Theme + Dark Mode** | `@app-kit/features/theme` | `createThemeStore`, `ThemePicker`, `DarkModeToggle`, `DEFAULT_THEMES`, `applyThemeToDom`, `@app-kit/features/theme/styles.css` |
-| **Audio (BGM + SFX)** | `@app-kit/features/audio` | `createAudioManager`, `useAudioAutoplayUnlock`, `SoundControlPopover`, `DEFAULT_AUDIO_SETTINGS` |
+| **Audio (BGM + SFX)** | `@app-kit/features/audio` | `createAudioManager`, `useAudioAutoplayUnlock`, `SoundControlPopover`, `RetroMiniPlayer` (compact 90's MP3 deck with shuffle/prev/next), `pickRandomTrackId`, `getNextTrackId`, `getPrevTrackId` |
 | **Avatar + Mixer** | `@app-kit/features/avatar` | `AvatarBubble`, `AvatarPickerModal`, `AvatarMixer`, `resolveAvatar`, `isAvatarUnlocked`, `buildDiceBearUrl` |
 | **Profiles & Storage** | `@app-kit/features/profiles` | `validateProfileInput`, `generateProfileId`, `StorageNoticeBanner`, `createSafeStorage` |
 | **i18n** | `@app-kit/features/i18n` | `createTranslator`, `COMMON_STRINGS`, `LanguageToggle` |

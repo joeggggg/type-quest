@@ -51,3 +51,28 @@ export function nextLevel(world: StoryWorld, currentLevelId: string): Level | nu
   if (idx === -1 || idx === world.levels.length - 1) return null;
   return world.levels[idx + 1];
 }
+
+/**
+ * Finds the next level in the current world, or the first level of the next unlocked world.
+ */
+export function nextPlayableLevel(
+  worlds: StoryWorld[],
+  currentWorld: StoryWorld,
+  currentLevelId: string,
+  profile: UserProfile
+): Level | null {
+  const inWorld = nextLevel(currentWorld, currentLevelId);
+  if (inWorld) return inWorld;
+
+  const worldIdx = worlds.findIndex((w) => w.id === currentWorld.id);
+  if (worldIdx === -1) return null;
+
+  for (let i = worldIdx + 1; i < worlds.length; i++) {
+    const candidateWorld = worlds[i];
+    if (isWorldUnlocked(profile, candidateWorld) && candidateWorld.levels.length > 0) {
+      return candidateWorld.levels[0];
+    }
+  }
+
+  return null;
+}

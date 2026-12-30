@@ -11,6 +11,7 @@ export function toAudioSettings(settings: SoundSettings): AudioSettings {
     muted: settings.muted,
     bgmEnabled: settings.bgmEnabled,
     bgmTrack: settings.bgmTheme || 'nintendo',
+    shuffle: Boolean(settings.shuffle),
   };
 }
 

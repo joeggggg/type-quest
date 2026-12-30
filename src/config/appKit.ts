@@ -33,12 +33,52 @@ export const LOCALE_OPTIONS: LocaleOption<Locale>[] = [
 
 export const ADULT_GATE_ANSWER = '2026';
 
-export const BGM_TRACKS: AudioTrack[] = [
-  { id: 'nintendo', label: '👾 Retro', url: '/assets/Cartridge_Afternoon.mp3' },
-  { id: 'lofi', label: '🎧 Lofi', url: '/assets/Seven_Minutes_Past_Sunset.mp3' },
-  { id: 'sunny', label: '☀️ Sunny', url: '/assets/Sunny_Side_Quest.mp3' },
-  { id: 'cozy', label: '🏡 Cozy', url: encodeURI('/assets/Nắng_Nghiêng_Trên_Phím.mp3') },
-];
+const MUSIC_FILES = import.meta.glob<string>('../../assets/music/*.{mp3,ogg,wav,m4a}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
+/** Preserve original track IDs & custom badges for the 4 starter themes */
+const TRACK_OVERRIDES: Record<string, { id: string; label: string; order: number }> = {
+  'Cartridge_Afternoon.mp3': { id: 'nintendo', label: '👾 Retro', order: 0 },
+  'Seven_Minutes_Past_Sunset.mp3': { id: 'lofi', label: '🎧 Lofi', order: 1 },
+  'Sunny_Side_Quest.mp3': { id: 'sunny', label: '☀️ Sunny', order: 2 },
+  'Nắng_Nghiêng_Trên_Phím.mp3': { id: 'cozy', label: '🏡 Cozy', order: 3 },
+};
+
+function formatTrackLabel(filename: string): string {
+  const base = filename.replace(/\.[^.]+$/, '');
+  const cleaned = base
+    .replace(/_s(?=_|$)/g, "'s")
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const title = cleaned.replace(/(^|\s)([a-z])/g, (_, sep: string, ch: string) => `${sep}${ch.toUpperCase()}`);
+  return `🎵 ${title}`;
+}
+
+function makeTrackId(filename: string): string {
+  return filename
+    .replace(/\.[^.]+$/, '')
+    .toLowerCase()
+    .replace(/[\s_]+/g, '-');
+}
+
+export const BGM_TRACKS: AudioTrack[] = Object.entries(MUSIC_FILES)
+  .map(([filePath, url]) => {
+    const filename = filePath.split('/').pop() || filePath;
+    const override = TRACK_OVERRIDES[filename];
+    return {
+      id: override?.id ?? makeTrackId(filename),
+      label: override?.label ?? formatTrackLabel(filename),
+      url,
+      order: override?.order ?? 100,
+      filename,
+    };
+  })
+  .sort((a, b) => a.order - b.order || a.filename.localeCompare(b.filename))
+  .map(({ id, label, url }) => ({ id, label, url }));
 
 export const useThemeStore = createThemeStore({
   themeStorageKey: appKit.storageKey('theme'),

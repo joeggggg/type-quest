@@ -25,6 +25,7 @@ import { Card } from '../components/Card';
 import { AvatarBubble } from '../components/AvatarBubble';
 import { resolveAvatar } from '../content/avatars';
 import { Logo } from '../components/Logo';
+import { AnimatedKeyboardHero } from '../components/AnimatedKeyboardHero';
 import type { Locale, SoundSettings } from '../types';
 
 export const HomeScreen: React.FC = () => {
@@ -113,6 +114,7 @@ export const HomeScreen: React.FC = () => {
                   ...(patch.muted !== undefined ? { muted: patch.muted } : {}),
                   ...(patch.bgmVolume !== undefined ? { bgmVolume: patch.bgmVolume } : {}),
                   ...(patch.sfxVolume !== undefined ? { sfxVolume: patch.sfxVolume } : {}),
+                  ...(patch.shuffle !== undefined ? { shuffle: patch.shuffle } : {}),
                   ...(patch.bgmTrack !== undefined
                     ? { bgmTheme: patch.bgmTrack as SoundSettings['bgmTheme'] }
                     : {}),
@@ -122,7 +124,9 @@ export const HomeScreen: React.FC = () => {
                 buttonTitle: lang === 'vi' ? 'Cài đặt âm thanh' : 'Sound Settings',
                 music: lang === 'vi' ? '🎵 Nhạc nền' : '🎵 Music',
                 musicStyle: lang === 'vi' ? 'Thể loại nhạc' : 'Music Style',
+                musicVolume: lang === 'vi' ? 'Âm lượng nhạc' : 'Music Volume',
                 sounds: lang === 'vi' ? '🔊 Hiệu ứng' : '🔊 Sounds',
+                sfxVolume: lang === 'vi' ? 'Âm lượng hiệu ứng' : 'SFX Volume',
               }}
               extraContent={
                 <>
@@ -205,24 +209,8 @@ export const HomeScreen: React.FC = () => {
         <Logo size="xl" />
       </div>
 
-      {/* Vector Hero Art */}
-      <div className="w-64 h-64 flex items-center justify-center my-4 animate-bounce-slow">
-        <svg width="220" height="220" viewBox="0 0 220 220" fill="none">
-          <circle cx="110" cy="110" r="90" fill="url(#hero-circle-grad)" />
-          <path d="M110 35l25 45H85z" fill="#FF8FB1" stroke="#F2779C" strokeWidth="3" />
-          <rect x="95" y="80" width="30" height="60" rx="6" fill="#4AC3FF" stroke="#2FB6F2" strokeWidth="3" />
-          <circle cx="110" cy="100" r="6" fill="#FFFFFF" />
-          <path d="M90 120l-15 25h15z" fill="#FF6B4A" />
-          <path d="M130 120l15 25h-15z" fill="#FF6B4A" />
-          <path d="M105 145c0 8 5 15 5 15s5-7 5-15z" fill="#FFD23F" />
-          <defs>
-            <linearGradient id="hero-circle-grad" x1="110" y1="20" x2="110" y2="200" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.4" />
-              <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0.05" />
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
+      {/* Interactive Animated Keyboard Hero */}
+      <AnimatedKeyboardHero />
 
       {/* Profile summary card if active profile exists */}
       {activeProfile && activeAvatar && (

@@ -5,7 +5,9 @@ export interface SoundControlLabels {
   buttonTitle?: string;
   music?: string;
   musicStyle?: string;
+  musicVolume?: string;
   sounds?: string;
+  sfxVolume?: string;
   on?: string;
   off?: string;
 }
@@ -68,13 +70,38 @@ export const SoundControlPopover: React.FC<SoundControlPopoverProps> = ({
             </button>
           </div>
 
+          {/* BGM Volume slider */}
+          {settings.bgmEnabled && (
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-[10px] font-black text-[var(--color-text-muted)] uppercase tracking-wider">
+                <span>{labels?.musicVolume ?? 'Music Volume'}</span>
+                <span className="font-mono text-[var(--color-text-primary)]">
+                  {Math.round(settings.bgmVolume * 100)}%
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={Math.round(settings.bgmVolume * 100)}
+                onChange={(e) => {
+                  const next = Number(e.target.value) / 100;
+                  onChange({ bgmVolume: next, ...(next > 0 ? { muted: false } : {}) });
+                }}
+                aria-label="Music volume"
+                className="w-full accent-[var(--color-brand)] cursor-pointer h-1.5"
+              />
+            </div>
+          )}
+
           {/* BGM Track selector */}
           {settings.bgmEnabled && tracks.length > 0 && (
             <div className="space-y-1.5 border-t border-[var(--color-border)] pt-2.5">
               <span className="text-[10px] font-black text-[var(--color-text-muted)] uppercase tracking-widest">
                 {labels?.musicStyle ?? 'Music Style'}
               </span>
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-2 gap-1.5 max-h-36 overflow-y-auto pr-0.5">
                 {tracks.map((track) => {
                   const isSelected = settings.bgmTrack === track.id;
                   return (
@@ -113,6 +140,27 @@ export const SoundControlPopover: React.FC<SoundControlPopoverProps> = ({
               {!settings.muted ? onText : offText}
             </button>
           </div>
+
+          {!settings.muted && (
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-[10px] font-black text-[var(--color-text-muted)] uppercase tracking-wider">
+                <span>{labels?.sfxVolume ?? 'SFX Volume'}</span>
+                <span className="font-mono text-[var(--color-text-primary)]">
+                  {Math.round(settings.sfxVolume * 100)}%
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={Math.round(settings.sfxVolume * 100)}
+                onChange={(e) => onChange({ sfxVolume: Number(e.target.value) / 100 })}
+                aria-label="Sound effects volume"
+                className="w-full accent-[var(--color-brand)] cursor-pointer h-1.5"
+              />
+            </div>
+          )}
 
           {extraContent}
         </div>

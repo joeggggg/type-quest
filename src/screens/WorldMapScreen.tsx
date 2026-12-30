@@ -79,17 +79,17 @@ export const WorldMapScreen: React.FC = () => {
   const needed = nextThreshold - currentThreshold;
 
   return (
-    <div className="fixed inset-0 w-screen h-screen bg-slate-950 text-white z-40 overflow-hidden select-none flex flex-col font-sans">
+    <div className="fixed inset-0 w-screen h-screen bg-gradient-to-b from-[#d6f0ff] via-[#e8f6ff] to-[#fef3f8] text-slate-800 z-40 overflow-hidden select-none flex flex-col font-sans">
       
-      {/* Immersive Glassmorphic Header Bar */}
-      <header className="h-16 bg-slate-900/80 backdrop-blur-md border-b border-slate-800/80 px-6 flex items-center justify-between z-20">
+      {/* Bright Pastel Glassmorphic Header Bar */}
+      <header className="h-16 bg-white/80 backdrop-blur-md border-b border-white/80 shadow-sm px-6 flex items-center justify-between z-20">
         
         {/* Left: Pill-styled Back Button */}
         <div className="flex items-center">
           <Button
             variant="ghost"
             onClick={() => setScreen('home')}
-            className="bg-slate-950/40 text-slate-200 border-slate-800 hover:bg-slate-800 hover:text-white flex items-center gap-2 px-4 py-2 rounded-xl min-h-[38px] text-sm"
+            className="bg-white/70 text-slate-700 border-purple-200 hover:bg-purple-50 hover:text-purple-900 flex items-center gap-2 px-4 py-2 rounded-xl min-h-[38px] text-sm"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
               <line x1="19" y1="12" x2="5" y2="12"></line>
@@ -100,10 +100,10 @@ export const WorldMapScreen: React.FC = () => {
         </div>
 
         {/* Center: Live Profile Stats & XP Progress */}
-        <div className="flex items-center gap-4 bg-slate-950/30 px-4 py-1.5 rounded-2xl border border-slate-800/50">
+        <div className="flex items-center gap-4 bg-white/85 px-4 py-1.5 rounded-2xl border border-purple-100 shadow-xs">
           <AvatarBubble avatar={activeAvatar} size="sm" />
           <div className="text-left leading-tight">
-            <h4 className="text-sm font-black text-white">{activeProfile.name}</h4>
+            <h4 className="text-sm font-black text-slate-800">{activeProfile.name}</h4>
             <span className="text-[10px] font-black text-[var(--color-brand)] uppercase tracking-wider block">
               {t('level', lang)} {activeProfile.level}
             </span>
@@ -120,7 +120,7 @@ export const WorldMapScreen: React.FC = () => {
         {/* Right: Total Score */}
         <div className="text-right leading-none">
           <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-0.5">Total Score</span>
-          <span className="text-base font-black text-slate-100">{activeProfile.totalScore.toLocaleString()} pts</span>
+          <span className="text-base font-black text-slate-800">{activeProfile.totalScore.toLocaleString()} pts</span>
         </div>
       </header>
 
@@ -136,19 +136,19 @@ export const WorldMapScreen: React.FC = () => {
         {/* Interactive Floating Context Tooltip / Panel (Bottom Center) */}
         <div className="absolute bottom-20 left-1/2 -translate-x-1/2 w-full max-w-md px-4 pointer-events-none z-20">
           {focusedLevel ? (
-            <div className="bg-slate-900/95 backdrop-blur-md p-5 rounded-3xl border-2 border-[var(--color-brand)] shadow-[0_10px_30px_rgba(0,0,0,0.5)] pointer-events-auto text-left animate-bounce-short">
+            <div className="bg-white/95 backdrop-blur-md p-5 rounded-3xl border-2 border-[var(--color-brand)] shadow-[0_12px_32px_rgba(124,58,237,0.18)] pointer-events-auto text-left animate-bounce-short">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-black text-[var(--color-brand)] uppercase tracking-wider block">
                   {getLevelVariationLabel(focusedLevel.variation)}
                 </span>
-                <span className="text-[10px] font-black text-slate-400 bg-slate-800 px-2 py-0.5 rounded uppercase tracking-wider">
+                <span className="text-[10px] font-black text-purple-700 bg-purple-100 px-2 py-0.5 rounded uppercase tracking-wider">
                   {focusedLevel.tier}
                 </span>
               </div>
-              <h4 className="text-lg font-black text-white mt-1">
+              <h4 className="text-lg font-black text-slate-800 mt-1">
                 M{focusedLevel.index}: {getLevelTitle(focusedLevel)}
               </h4>
-              <p className="text-xs text-slate-400 font-bold mt-1.5 leading-relaxed">
+              <p className="text-xs text-slate-600 font-bold mt-1.5 leading-relaxed">
                 {getMissionObjective(focusedLevel)}
               </p>
               
@@ -157,12 +157,12 @@ export const WorldMapScreen: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={() => setPreviewLevel(focusedLevel)}
-                  className="text-xs px-4 py-2 border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white"
+                  className="text-xs px-4 py-2 border-purple-200 text-slate-700 hover:bg-purple-50 hover:text-purple-900"
                 >
                   Show Story
                 </Button>
                 <div className="text-right">
-                  <span className="text-[10px] font-black text-slate-400 uppercase block tracking-wider mb-1">
+                  <span className="text-[10px] font-black text-slate-500 uppercase block tracking-wider mb-1">
                     {lang === 'vi' ? 'Nhấn PHÍM CÁCH hoặc TAB' : 'Press SPACE or TAB'}
                   </span>
                   <Button onClick={() => startRound(focusedLevel, lang)} className="text-xs px-6 py-2">
@@ -172,8 +172,8 @@ export const WorldMapScreen: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="bg-slate-950/90 backdrop-blur-md px-6 py-3 rounded-2xl border border-slate-800/80 shadow-2xl text-center pointer-events-none">
-              <p className="text-xs font-bold text-slate-300 flex items-center justify-center gap-2">
+            <div className="bg-white/90 backdrop-blur-md px-6 py-3 rounded-2xl border border-white shadow-lg text-center pointer-events-none">
+              <p className="text-xs font-bold text-slate-700 flex items-center justify-center gap-2">
                 <span>🚙</span>
                 <span>
                   {lang === 'vi' 

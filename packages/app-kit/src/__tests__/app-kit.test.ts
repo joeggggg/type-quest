@@ -1,6 +1,13 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { defineAppKit, createSafeStorage } from '../index';
 import { createThemeStore, DEFAULT_THEMES } from '../features/theme';
+import {
+  createAudioManager,
+  getNextTrackId,
+  getPrevTrackId,
+  pickRandomTrackId,
+} from '../features/audio';
+import type { AudioTrack } from '../features/audio';
 import { buildDiceBearUrl, isAvatarUnlocked, resolveAvatar } from '../features/avatar';
 import type { AvatarItem } from '../features/avatar';
 import { validateProfileInput } from '../features/profiles';
@@ -183,6 +190,147 @@ describe('@app-kit/features', () => {
       expect(t('dark', 'vi')).toBe('Tối');
       expect(t('greeting', 'en', { name: 'Leo', lvl: 3 })).toBe('Hello Leo, level 3!');
       expect(t('greeting', 'vi', { name: 'Leo', lvl: 3 })).toBe('Chào Leo, cấp 3!');
+    });
+  });
+
+  describe('Audio Playlist & Shuffle', () => {
+    const tracks: AudioTrack[] = [
+      { id: 'nintendo', label: 'Retro', url: '/a.mp3' },
+      { id: 'lofi', label: 'Lofi', url: '/b.mp3' },
+      { id: 'sunny', label: 'Sunny', url: '/c.mp3' },
+      { id: 'cozy', label: 'Cozy', url: '/d.mp3' },
+    ];
+
+    it('cycles tracks sequentially forward and backward with wrap-around', () => {
+      expect(getNextTrackId(tracks, 'nintendo', false)).toBe('lofi');
+      expect(getNextTrackId(tracks, 'cozy', false)).toBe('nintendo');
+      expect(getPrevTrackId(tracks, 'nintendo', false)).toBe('cozy');
+      expect(getPrevTrackId(tracks, 'sunny', false)).toBe('lofi');
+    });
+
+    it('shuffles to a different track when multiple tracks exist', () => {
+      for (const track of tracks) {
+        const picked = pickRandomTrackId(tracks, track.id, () => 0);
+        expect(picked).not.toBe(track.id);
+        expect(tracks.some((t) => t.id === picked)).toBe(true);
+      }
+      expect(getNextTrackId(tracks, 'lofi', true, () => 0.99)).not.toBe('lofi');
+      expect(pickRandomTrackId([tracks[0]], 'nintendo')).toBe('nintendo');
+    });
+
+    it('auto-advances to a random track on ended event when shuffle is enabled', () => {
+      const listeners: Record<string, Array<() => void>> = {};
+      let lastLoop = true;
+      let lastSrc = '';
+
+      class MockAudio {
+        src = '';
+        volume = 1;
+        paused = true;
+        private _loop = true;
+        get loop() {
+          return this._loop;
+        }
+        set loop(val: boolean) {
+          this._loop = val;
+          lastLoop = val;
+        }
+        addEventListener(event: string, cb: () => void) {
+          listeners[event] = listeners[event] || [];
+          listeners[event].push(cb);
+        }
+        play() {
+          this.paused = false;
+          lastSrc = this.src;
+          return Promise.resolve();
+        }
+        pause() {
+          this.paused = true;
+        }
+      }
+
+      globalThis.Audio = MockAudio as unknown as typeof Audio;
+
+      const manager = createAudioManager({ tracks, defaultTrack: 'nintendo' });
+      const autoChanged: string[] = [];
+      manager.setOnTrackEnded((nextId) => autoChanged.push(nextId));
+
+      manager.applySoundSettings({
+        sfxVolume: 1,
+        bgmVolume: 1,
+        muted: false,
+        bgmEnabled: true,
+        bgmTrack: 'nintendo',
+        shuffle: true,
+      });
+
+      expect(lastLoop).toBe(false);
+      expect(lastSrc).toBe('/a.mp3');
+
+      listeners.ended?.forEach((cb) => cb());
+      expect(autoChanged.length).toBe(1);
+      expect(autoChanged[0]).not.toBe('nintendo');
+    });
+
+    it('scales BGM volume smoothly and pauses at 0%', () => {
+      let currentVolume = -1;
+      let isPaused = true;
+
+      class MockAudio {
+        src = '';
+        loop = true;
+        get volume() {
+          return currentVolume;
+        }
+        set volume(v: number) {
+          currentVolume = v;
+        }
+        get paused() {
+          return isPaused;
+        }
+        addEventListener() {}
+        play() {
+          isPaused = false;
+          return Promise.resolve();
+        }
+        pause() {
+          isPaused = true;
+        }
+      }
+
+      globalThis.Audio = MockAudio as unknown as typeof Audio;
+
+      const manager = createAudioManager({ tracks, defaultTrack: 'nintendo', bgmGainScale: 0.2 });
+
+      manager.applySoundSettings({
+        sfxVolume: 1,
+        bgmVolume: 1,
+        muted: false,
+        bgmEnabled: true,
+        bgmTrack: 'nintendo',
+      });
+      expect(currentVolume).toBeCloseTo(0.2);
+      expect(isPaused).toBe(false);
+
+      manager.applySoundSettings({
+        sfxVolume: 1,
+        bgmVolume: 0.5,
+        muted: false,
+        bgmEnabled: true,
+        bgmTrack: 'nintendo',
+      });
+      expect(currentVolume).toBeCloseTo(0.1);
+      expect(isPaused).toBe(false);
+
+      manager.applySoundSettings({
+        sfxVolume: 1,
+        bgmVolume: 0,
+        muted: false,
+        bgmEnabled: true,
+        bgmTrack: 'nintendo',
+      });
+      expect(currentVolume).toBe(0);
+      expect(isPaused).toBe(true);
     });
   });
 });

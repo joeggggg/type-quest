@@ -36,7 +36,8 @@ export interface SoundSettings {
   bgmVolume: number; // 0..1
   muted: boolean;
   bgmEnabled: boolean;
-  bgmTheme: 'lofi' | 'nintendo' | 'sunny' | 'cozy';
+  bgmTheme: string;
+  shuffle?: boolean;
   textEffectsEnabled: boolean;
   selectedEffect: 'ash' | 'sparkle' | 'fragment';
 }
