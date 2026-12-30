@@ -3,9 +3,6 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "workspaces": [
-    "packages/*"
-  ],
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -14,7 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@app-kit/features": "0.1.0",
+    "@app-kit/features": "workspace:*",
     "@tailwindcss/vite": "^4.3.1",
     "@types/three": "^0.184.1",
     "canvas-confetti": "^1.9.4",
