@@ -35,6 +35,7 @@ export const AvatarBubble: React.FC<AvatarBubbleProps> = ({
       icon.startsWith('/') ||
       icon.startsWith('http://') ||
       icon.startsWith('https://') ||
+      icon.startsWith('data:') ||
       icon.endsWith('.svg')
     ) {
       return (
